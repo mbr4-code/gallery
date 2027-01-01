@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,7 +101,7 @@ private fun QueryField(mode: MainMode, query: String, onQuery: (String) -> Unit,
             decorationBox = { field ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) {
-                        Text(if (mode == MainMode.ALL) "Search photos" else "Search folders", style = PlaceholderStyle, maxLines = 1)
+                        GalleryText(if (mode == MainMode.ALL) "Search photos" else "Search folders", style = PlaceholderStyle, maxLines = 1)
                     }
                     field()
                 }
@@ -130,6 +129,6 @@ private fun ModeButton(mode: MainMode, onToggleMode: () -> Unit) {
             tint = GalleryColors.Text,
             modifier = Modifier.size(20.dp),
         )
-        Text(if (mode == MainMode.ALL) "All" else "Folders", style = ModeStyle, maxLines = 1)
+        GalleryText(if (mode == MainMode.ALL) "All" else "Folders", style = ModeStyle, maxLines = 1)
     }
 }
