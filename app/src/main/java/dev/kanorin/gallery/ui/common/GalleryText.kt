@@ -39,6 +39,8 @@ private val arabic = mapOf(
     "New folder" to "مجلد جديد", "Folder name" to "اسم المجلد", "Create" to "إنشاء", "Cancel" to "إلغاء",
     "Created in Pictures/ on your phone" to "سيتم إنشاؤه داخل Pictures/ في هاتفك",
     "Sort by" to "ترتيب حسب", "Show" to "عرض", "Group by" to "تجميع حسب",
+    "SORT BY" to "ترتيب حسب", "SHOW" to "عرض", "GROUP BY" to "تجميع حسب",
+    "PLAYBACK SPEED" to "سرعة التشغيل",
     "Day" to "اليوم", "Month" to "الشهر", "Year" to "السنة", "None" to "بدون",
     "Photos" to "الصور", "Videos" to "الفيديوهات", "GIFs" to "صور متحركة GIF",
     "Screenshots" to "لقطات الشاشة", "Favourites" to "المفضلة", "Date taken" to "تاريخ الالتقاط",
