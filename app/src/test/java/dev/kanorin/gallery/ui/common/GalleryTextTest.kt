@@ -22,6 +22,11 @@ class GalleryTextTest {
         )
     }
 
+    @Test fun datesAndRecycleBinLabelsAreTranslated() {
+        assertEquals("الأربعاء, 28 أكتوبر 2026", localizedText("Wed, 28 Oct 2026", AppLanguage.ARABIC))
+        assertEquals("متبقي 4 يوم", localizedText("4 days left", AppLanguage.ARABIC))
+    }
+
     @Test fun progressMessagesKeepTheirCounts() {
         assertEquals(
             "جارٍ حذف 12 من 40…",
