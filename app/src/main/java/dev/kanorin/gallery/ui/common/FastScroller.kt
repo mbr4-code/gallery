@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -144,7 +143,7 @@ fun FastScroller(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AnimatedVisibility(visible = dragging && label.isNotEmpty(), enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
-                    Text(
+                    GalleryText(
                         label,
                         style = BubbleStyle,
                         maxLines = 1,
