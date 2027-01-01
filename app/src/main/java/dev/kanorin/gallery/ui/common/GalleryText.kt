@@ -72,7 +72,6 @@ private val arabic = mapOf(
     "Allow media management so deleting and moving doesn't ask every time." to "اسمح بإدارة الوسائط حتى لا يطلب التأكيد كل مرة عند الحذف أو النقل.", "Grid size" to "حجم الشبكة",
     "Hide folder" to "إخفاء المجلد", "Unhide folder" to "إظهار المجلد", "Unhide" to "إظهار",
     "some may take a moment to show" to "قد يستغرق ظهورها لحظات",
-    "Open settings" to "فتح الإعدادات",
     "Sort direction" to "اتجاه الترتيب"
 )
 
