@@ -119,7 +119,7 @@ fun localizedText(value: String, language: AppLanguage): String {
         }
         return "تعذّر ${verb} (${failed.groupValues[1]})"
     }
-    if (value.contains(" · some may take a moment to show")) return localizedText(value.substringBefore(" · some may take a moment to show"), language) + " · قد يستغرق ظهورها لحظات"
+    if (" · " in value) return value.split(" · ").joinToString(" · ") { localizedText(it, language) }
     return value
 }
 
