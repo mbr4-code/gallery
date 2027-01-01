@@ -73,7 +73,7 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (language != AppLanguage.ARABIC) return value
     arabic[value]?.let { return it }
     if (value.startsWith("Gallery ")) return "المعرض " + value.removePrefix("Gallery ")
-    val retention = Regex("""^Restore any time within (\\d+) days$""").matchEntire(value)
+    val retention = Regex("""^Restore any time within (\d+) days$""").matchEntire(value)
     if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
     val selected = Regex("""^(\d[\d,]*) selected$""").matchEntire(value)
     if (selected != null) return "تم تحديد ${selected.groupValues[1]}"
@@ -103,9 +103,9 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (moved != null) return "تم نقل ${moved.groupValues[1]} عنصر"
     val copied = Regex("""^Copied ([\d,]+) items?$""").matchEntire(value)
     if (copied != null) return "تم نسخ ${copied.groupValues[1]} عنصر"
-    val movedToBin = Regex("""^([\\d,]+) moved to Recycle bin$""").matchEntire(value)
+    val movedToBin = Regex("""^([\d,]+) moved to Recycle bin$""").matchEntire(value)
     if (movedToBin != null) return "تم نقل ${movedToBin.groupValues[1]} إلى سلة المحذوفات"
-    val undoFailed = Regex("""^([\\d,]+) couldn't be restored — they're in the Recycle bin$""").matchEntire(value)
+    val undoFailed = Regex("""^([\d,]+) couldn't be restored — they're in the Recycle bin$""").matchEntire(value)
     if (undoFailed != null) return "تعذّرت استعادة ${undoFailed.groupValues[1]}؛ ما زالت في سلة المحذوفات"
     val deletingForever = Regex("""^([\d,]+) deleted permanently$""").matchEntire(value)
     if (deletingForever != null) return "تم حذف ${deletingForever.groupValues[1]} نهائياً"
