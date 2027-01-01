@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +86,7 @@ fun ZoomPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Grid", style = LabelStyle, modifier = Modifier.padding(start = 8.dp, end = 6.dp))
+            GalleryText("Grid", style = LabelStyle, modifier = Modifier.padding(start = 8.dp, end = 6.dp))
             for (n in min..max) {
                 val on = n == current
                 Box(
@@ -98,7 +97,7 @@ fun ZoomPill(
                         .then(if (onPick != null) Modifier.clickable { onPick(n) } else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
+                    GalleryText(
                         "$n",
                         style = LabelStyle.copy(
                             color = if (on) GalleryColors.OnAccent else GalleryColors.Muted,
