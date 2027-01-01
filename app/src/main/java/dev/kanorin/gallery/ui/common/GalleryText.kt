@@ -90,9 +90,9 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
     val addTo = Regex("""^Add to (.+)$""").matchEntire(value)
     if (addTo != null) return "إضافة إلى ${addTo.groupValues[1]}"
-    val skipBack = Regex("""^Skip back (\\d+) s$""").matchEntire(value)
+    val skipBack = Regex("""^Skip back (\d+) s$""").matchEntire(value)
     if (skipBack != null) return "تراجع ${skipBack.groupValues[1]} ثوانٍ"
-    val skipForward = Regex("""^Skip forward (\\d+) s$""").matchEntire(value)
+    val skipForward = Regex("""^Skip forward (\d+) s$""").matchEntire(value)
     if (skipForward != null) return "تقديم ${skipForward.groupValues[1]} ثوانٍ"
     val selected = Regex("""^(\d[\d,]*) selected$""").matchEntire(value)
     if (selected != null) return "تم تحديد ${selected.groupValues[1]}"
