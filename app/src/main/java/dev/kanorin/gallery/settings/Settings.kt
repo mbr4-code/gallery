@@ -13,8 +13,14 @@ import kotlinx.coroutines.flow.map
 /** What a remembered "delete" tap does without asking again. */
 enum class DeleteChoice { BIN, PERMANENT }
 
+enum class AppLanguage { ENGLISH, ARABIC }
+
 /** App settings in DataStore Preferences. Defaults live here and nowhere else. */
 class Settings(private val dataStore: DataStore<Preferences>) {
+
+    val language: Flow<AppLanguage> = dataStore.data.map { prefs ->
+        prefs[LANGUAGE]?.let { value -> AppLanguage.entries.firstOrNull { it.name == value } } ?: AppLanguage.ENGLISH
+    }
 
     val skipSeconds: Flow<Int> = dataStore.data.map { it[SKIP_SECONDS] ?: DEFAULT_SKIP_SECONDS }
     val holdSpeed: Flow<Float> = dataStore.data.map { it[HOLD_SPEED] ?: DEFAULT_HOLD_SPEED }
@@ -29,6 +35,10 @@ class Settings(private val dataStore: DataStore<Preferences>) {
     /** True once the user taps "Not now" on the optional media-management step. */
     val manageMediaPromptDismissed: Flow<Boolean> =
         dataStore.data.map { it[MANAGE_MEDIA_DISMISSED] ?: DEFAULT_MANAGE_MEDIA_DISMISSED }
+
+    suspend fun setLanguage(value: AppLanguage) {
+        dataStore.edit { it[LANGUAGE] = value.name }
+    }
 
     suspend fun setSkipSeconds(value: Int) {
         require(value in SKIP_SECONDS_OPTIONS) { "skipSeconds must be one of $SKIP_SECONDS_OPTIONS" }
@@ -81,6 +91,7 @@ class Settings(private val dataStore: DataStore<Preferences>) {
         val GRID_FOLDERS_RANGE = 2..4
         val GRID_INSIDE_RANGE = 2..6
 
+        private val LANGUAGE = stringPreferencesKey("language")
         private val SKIP_SECONDS = intPreferencesKey("skip_seconds")
         private val HOLD_SPEED = floatPreferencesKey("hold_speed")
         private val DELETE_CHOICE = stringPreferencesKey("remembered_delete_choice")
