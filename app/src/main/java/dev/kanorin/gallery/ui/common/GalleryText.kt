@@ -75,6 +75,18 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (forever != null) return "حذف ${forever.groupValues[1]} عناصر نهائياً؟"
     val duration = Regex("""^(\\d+) s$""").matchEntire(value)
     if (duration != null) return "${duration.groupValues[1]} ث"
+    val photoVideo = Regex("""^(\\d[\\d,]*) photos?, (\\d[\\d,]*) videos?$""").matchEntire(value)
+    if (photoVideo != null) return "${photoVideo.groupValues[1]} صور، ${photoVideo.groupValues[2]} فيديو"
+    val folderCount = Regex("""^(\\d[\\d,]*) items? · (.+)$""").matchEntire(value)
+    if (folderCount != null) return "${folderCount.groupValues[1]} عنصر · ${folderCount.groupValues[2]}"
+    val deleting = Regex("""^Deleting ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    if (deleting != null) return "جارٍ حذف ${deleting.groupValues[1]} من ${deleting.groupValues[2]}…"
+    val restoring = Regex("""^Restoring ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    if (restoring != null) return "جارٍ استعادة ${restoring.groupValues[1]} من ${restoring.groupValues[2]}…"
+    val moving = Regex("""^Moving ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    if (moving != null) return "جارٍ نقل ${moving.groupValues[1]} من ${moving.groupValues[2]}…"
+    val copying = Regex("""^Copying ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    if (copying != null) return "جارٍ نسخ ${copying.groupValues[1]} من ${copying.groupValues[2]}…"
     return value
 }
 
