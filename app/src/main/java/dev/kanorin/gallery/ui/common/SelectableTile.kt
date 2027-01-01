@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -91,6 +90,6 @@ fun VideoBadge(durationMs: Long, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         Icon(GalleryIcons.PlaySmall, contentDescription = null, tint = GalleryColors.Text, modifier = Modifier.size(10.dp))
         // Unknown length (0) shows the glyph alone rather than a false "00:00".
-        if (durationMs > 0) Text(TimeFormat.duration(durationMs), style = style, maxLines = 1)
+        if (durationMs > 0) GalleryText(TimeFormat.duration(durationMs), style = style, maxLines = 1)
     }
 }
