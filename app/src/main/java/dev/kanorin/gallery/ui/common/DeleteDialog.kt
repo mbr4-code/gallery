@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +73,7 @@ fun DeleteDialog(photos: Int, videos: Int, onChoice: (DeleteChoice, remember: Bo
                     .background(if (remember) GalleryColors.Accent else Color.Transparent, BoxShape)
                     .border(2.dp, if (remember) GalleryColors.Accent else GalleryColors.CheckboxBorder, BoxShape),
             )
-            Text("Remember my choice", style = RememberStyle)
+            GalleryText("Remember my choice", style = RememberStyle)
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp, end = 2.dp), horizontalArrangement = Arrangement.End) {
             DialogTextButton("Cancel", onCancel)
@@ -98,8 +97,8 @@ private fun Choice(icon: ImageVector, title: String, hint: String, background: C
     ) {
         Icon(icon, contentDescription = null, tint = GalleryColors.Text, modifier = Modifier.size(20.dp))
         Column {
-            Text(title, style = OptionTitle.copy(color = titleColor))
-            Text(hint, style = OptionHint)
+            GalleryText(title, style = OptionTitle.copy(color = titleColor))
+            GalleryText(hint, style = OptionHint)
         }
     }
 }
