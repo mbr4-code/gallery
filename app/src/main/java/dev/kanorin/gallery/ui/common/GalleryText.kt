@@ -154,7 +154,7 @@ fun localizedText(value: String, language: AppLanguage): String {
     )
     var localized = value
     dateWords.forEach { (english, translated) ->
-        localized = localized.replace(Regex("""\\b$english\\b"""), translated)
+        localized = localized.replace(Regex("""\b$english\b"""), translated)
     }
     return localized
 }
