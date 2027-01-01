@@ -4,7 +4,6 @@ import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -70,37 +69,37 @@ private val arabic = mapOf(
 fun localizedText(value: String, language: AppLanguage): String {
     if (language != AppLanguage.ARABIC) return value
     arabic[value]?.let { return it }
-    val selected = Regex("""^(\\d[\\d,]*) selected$""").matchEntire(value)
+    val selected = Regex("""^(\d[\d,]*) selected$""").matchEntire(value)
     if (selected != null) return "تم تحديد ${selected.groupValues[1]}"
-    val count = Regex("""^(\\d[\\d,]*) (item|items)$""").matchEntire(value)
+    val count = Regex("""^(\d[\d,]*) (item|items)$""").matchEntire(value)
     if (count != null) return "${count.groupValues[1]} عنصر"
-    val deleted = Regex("""^Delete ([\\d,]+) items?\\?$""").matchEntire(value)
+    val deleted = Regex("""^Delete ([\d,]+) items?\?$""").matchEntire(value)
     if (deleted != null) return "حذف ${deleted.groupValues[1]} عناصر؟"
-    val forever = Regex("""^Delete ([\\d,]+) items? forever\\?$""").matchEntire(value)
+    val forever = Regex("""^Delete ([\d,]+) items? forever\?$""").matchEntire(value)
     if (forever != null) return "حذف ${forever.groupValues[1]} عناصر نهائياً؟"
-    val duration = Regex("""^(\\d+) s$""").matchEntire(value)
+    val duration = Regex("""^(\d+) s$""").matchEntire(value)
     if (duration != null) return "${duration.groupValues[1]} ث"
-    val photoVideo = Regex("""^(\\d[\\d,]*) photos?, (\\d[\\d,]*) videos?$""").matchEntire(value)
+    val photoVideo = Regex("""^(\d[\d,]*) photos?, (\d[\d,]*) videos?$""").matchEntire(value)
     if (photoVideo != null) return "${photoVideo.groupValues[1]} صور، ${photoVideo.groupValues[2]} فيديو"
-    val folderCount = Regex("""^(\\d[\\d,]*) items? · (.+)$""").matchEntire(value)
+    val folderCount = Regex("""^(\d[\d,]*) items? · (.+)$""").matchEntire(value)
     if (folderCount != null) return "${folderCount.groupValues[1]} عنصر · ${folderCount.groupValues[2]}"
-    val deleting = Regex("""^Deleting ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    val deleting = Regex("""^Deleting ([\d,]+) of ([\d,]+)…$""").matchEntire(value)
     if (deleting != null) return "جارٍ حذف ${deleting.groupValues[1]} من ${deleting.groupValues[2]}…"
-    val restoring = Regex("""^Restoring ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    val restoring = Regex("""^Restoring ([\d,]+) of ([\d,]+)…$""").matchEntire(value)
     if (restoring != null) return "جارٍ استعادة ${restoring.groupValues[1]} من ${restoring.groupValues[2]}…"
-    val moving = Regex("""^Moving ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    val moving = Regex("""^Moving ([\d,]+) of ([\d,]+)…$""").matchEntire(value)
     if (moving != null) return "جارٍ نقل ${moving.groupValues[1]} من ${moving.groupValues[2]}…"
-    val copying = Regex("""^Copying ([\\d,]+) of ([\\d,]+)…$""").matchEntire(value)
+    val copying = Regex("""^Copying ([\d,]+) of ([\d,]+)…$""").matchEntire(value)
     if (copying != null) return "جارٍ نسخ ${copying.groupValues[1]} من ${copying.groupValues[2]}…"
-    val restored = Regex("""^Restored ([\\d,]+) items?$""").matchEntire(value)
+    val restored = Regex("""^Restored ([\d,]+) items?$""").matchEntire(value)
     if (restored != null) return "تمت استعادة ${restored.groupValues[1]} عنصر"
-    val moved = Regex("""^Moved ([\\d,]+) items?$""").matchEntire(value)
+    val moved = Regex("""^Moved ([\d,]+) items?$""").matchEntire(value)
     if (moved != null) return "تم نقل ${moved.groupValues[1]} عنصر"
-    val copied = Regex("""^Copied ([\\d,]+) items?$""").matchEntire(value)
+    val copied = Regex("""^Copied ([\d,]+) items?$""").matchEntire(value)
     if (copied != null) return "تم نسخ ${copied.groupValues[1]} عنصر"
-    val deletingForever = Regex("""^([\\d,]+) deleted permanently$""").matchEntire(value)
+    val deletingForever = Regex("""^([\d,]+) deleted permanently$""").matchEntire(value)
     if (deletingForever != null) return "تم حذف ${deletingForever.groupValues[1]} نهائياً"
-    val failed = Regex("""^([\\d,]+) couldn't be (deleted|restored|moved|copied)$""").matchEntire(value)
+    val failed = Regex("""^([\d,]+) couldn't be (deleted|restored|moved|copied)$""").matchEntire(value)
     if (failed != null) {
         val verb = when (failed.groupValues[2]) {
             "deleted" -> "حذفها"
