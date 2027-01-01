@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -212,9 +211,9 @@ fun GalleryToast(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (check) Icon(GalleryIcons.Check, contentDescription = null, tint = GalleryColors.ToastText, modifier = Modifier.size(18.dp))
-        Text(message, style = MessageStyle, modifier = Modifier.weight(1f))
+        GalleryText(message, style = MessageStyle, modifier = Modifier.weight(1f))
         if (action != null) {
-            Text(
+            GalleryText(
                 action, style = ActionStyle, maxLines = 1,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
