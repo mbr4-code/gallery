@@ -76,7 +76,7 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (language != AppLanguage.ARABIC) return value
     arabic[value]?.let { return it }
     if (value.startsWith("Gallery ")) return "المعرض " + value.removePrefix("Gallery ")
-    val daysLeft = Regex("""^(\\d+) days? left$""").matchEntire(value)
+    val daysLeft = Regex("""^(\d+) days? left$""").matchEntire(value)
     if (daysLeft != null) return "متبقي ${daysLeft.groupValues[1]} يوم"
     val retention = Regex("""^Restore any time within (\d+) days$""").matchEntire(value)
     if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
