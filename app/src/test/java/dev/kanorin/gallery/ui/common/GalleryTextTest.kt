@@ -15,6 +15,13 @@ class GalleryTextTest {
         assertEquals("تم تحديد 12", localizedText("12 selected", AppLanguage.ARABIC))
     }
 
+    @Test fun combinedOperationResultsAreTranslated() {
+        assertEquals(
+            "تم نقل 3 إلى سلة المحذوفات · تعذّر حذفها (1)",
+            localizedText("3 moved to Recycle bin · 1 couldn't be deleted", AppLanguage.ARABIC),
+        )
+    }
+
     @Test fun progressMessagesKeepTheirCounts() {
         assertEquals(
             "جارٍ حذف 12 من 40…",
