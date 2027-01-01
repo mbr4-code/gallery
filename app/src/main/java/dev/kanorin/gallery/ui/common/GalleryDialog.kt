@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,8 +38,8 @@ fun GalleryDialog(title: String, subline: String?, onDismiss: () -> Unit, conten
                 .background(GalleryColors.Surface, DialogShape)
                 .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 12.dp),
         ) {
-            Text(title, style = TitleStyle, modifier = Modifier.padding(horizontal = 4.dp))
-            if (subline != null) Text(subline, style = SublineStyle, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp))
+            GalleryText(title, style = TitleStyle, modifier = Modifier.padding(horizontal = 4.dp))
+            if (subline != null) GalleryText(subline, style = SublineStyle, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp))
             Spacer(Modifier.height(14.dp))
             content()
         }
@@ -56,7 +55,7 @@ fun DialogTextButton(
     modifier: Modifier = Modifier,
     color: Color = GalleryColors.Accent,
 ) {
-    Text(
+    GalleryText(
         text,
         style = TextButtonStyle.copy(color = color, fontWeight = if (bold) FontWeight.SemiBold else null),
         modifier = modifier
