@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -28,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.kanorin.gallery.index.FsWalker
 import dev.kanorin.gallery.logic.Transfer
+import dev.kanorin.gallery.settings.AppLanguage
 import dev.kanorin.gallery.ui.bin.BIN_ROUTE
 import dev.kanorin.gallery.ui.bin.BinScreen
 import dev.kanorin.gallery.ui.bin.BinViewModel
@@ -81,7 +85,11 @@ class MainActivity : ComponentActivity() {
         refreshPermissions()
         val graph = (application as GalleryApp).graph
         setContent {
+            val language by graph.settings.language.collectAsStateWithLifecycle(AppLanguage.ENGLISH)
             GalleryTheme {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (language == AppLanguage.ARABIC) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                ) {
                 // Above every screen, so a toast or an op's progress line shows wherever the user is.
                 ToastHost(graph.toasts) {
                     PermissionGate(
@@ -90,6 +98,7 @@ class MainActivity : ComponentActivity() {
                         onGrantAllFiles = { launchAllFilesAccess(this@MainActivity) },
                         onGrantManageMedia = { launchManageMedia(this@MainActivity) },
                     ) { GalleryNavHost(pendingView = pendingView, onViewOpened = { pendingView = null }) }
+                }
                 }
             }
         }
