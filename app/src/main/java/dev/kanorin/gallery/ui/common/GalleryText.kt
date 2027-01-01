@@ -1,0 +1,118 @@
+package dev.kanorin.gallery.ui.common
+
+import androidx.compose.material3.Text as MaterialText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import dev.kanorin.gallery.settings.AppLanguage
+import androidx.compose.ui.platform.LocalTextStyle
+
+val LocalAppLanguage = compositionLocalOf { AppLanguage.ENGLISH }
+
+private val arabic = mapOf(
+    "Settings" to "الإعدادات", "Language" to "اللغة", "App language" to "لغة التطبيق",
+    "Video" to "الفيديو", "Skip on double-tap" to "التقديم بالنقر المزدوج", "Hold speed" to "سرعة الضغط المطوّل",
+    "Delete" to "الحذف", "Delete asks every time" to "طلب التأكيد عند كل حذف",
+    "Always moves to Recycle bin" to "النقل دائماً إلى سلة المحذوفات",
+    "Always deletes permanently" to "الحذف نهائياً دائماً", "Grid" to "الشبكة",
+    "Default grid size" to "حجم الشبكة الافتراضي", "Folders with their own saved size keep it." to "المجلدات التي لها حجم محفوظ ستحتفظ به.",
+    "All photos" to "كل الصور", "Folders" to "المجلدات", "Inside a folder" to "داخل مجلد",
+    "Show hidden folders" to "إظهار المجلدات المخفية", "Permissions" to "الأذونات",
+    "Gallery" to "المعرض", "Back" to "رجوع", "Close" to "إغلاق", "Select all" to "تحديد الكل",
+    "Recycle bin" to "سلة المحذوفات", "Recycle bin is empty" to "سلة المحذوفات فارغة",
+    "Empty bin" to "إفراغ السلة", "Empty the Recycle bin?" to "هل تريد إفراغ سلة المحذوفات؟",
+    "Restore" to "استعادة", "Delete forever" to "حذف نهائياً", "Hidden folders" to "المجلدات المخفية",
+    "No hidden folders" to "لا توجد مجلدات مخفية", "Pin" to "تثبيت", "Unpin" to "إلغاء التثبيت",
+    "Hide" to "إخفاء", "Unhide" to "إظهار", "Rename" to "إعادة تسمية", "Rename folder" to "إعادة تسمية المجلد",
+    "New folder" to "مجلد جديد", "Folder name" to "اسم المجلد", "Create" to "إنشاء", "Cancel" to "إلغاء",
+    "Created in Pictures/ on your phone" to "سيتم إنشاؤه داخل Pictures/ في هاتفك",
+    "Sort by" to "ترتيب حسب", "Show" to "عرض", "Group by" to "تجميع حسب",
+    "Day" to "اليوم", "Month" to "الشهر", "Year" to "السنة", "None" to "بدون",
+    "Photos" to "الصور", "Videos" to "الفيديوهات", "GIFs" to "صور متحركة GIF",
+    "Screenshots" to "لقطات الشاشة", "Favourites" to "المفضلة", "Date taken" to "تاريخ الالتقاط",
+    "Date modified" to "تاريخ التعديل", "Name" to "الاسم", "Size" to "الحجم", "Length" to "المدة",
+    "newest first ↓" to "الأحدث أولاً ↓", "oldest first ↑" to "الأقدم أولاً ↑",
+    "largest first ↓" to "الأكبر أولاً ↓", "smallest first ↑" to "الأصغر أولاً ↑",
+    "longest first ↓" to "الأطول أولاً ↓", "shortest first ↑" to "الأقصر أولاً ↑",
+    "A to Z ↓" to "أ إلى ي ↓", "Z to A ↑" to "ي إلى أ ↑",
+    "Move to Recycle bin" to "نقل إلى سلة المحذوفات",
+    "Restore any time within" to "يمكن الاستعادة خلال", "Delete permanently" to "حذف نهائياً",
+    "Gone from the phone. Can't be undone" to "سيُحذف من الهاتف نهائياً ولا يمكن التراجع",
+    "Remember my choice" to "تذكّر اختياري", "Allow all files access" to "السماح بالوصول إلى كل الملفات",
+    "Allow media management" to "السماح بإدارة الوسائط", "Not now" to "ليس الآن",
+    "Open settings" to "فتح الإعدادات", "All files access" to "الوصول إلى كل الملفات",
+    "Media management" to "إدارة الوسائط", "Allowed" to "مسموح", "Not allowed" to "غير مسموح",
+    "Search this folder" to "البحث في هذا المجلد", "Grid size" to "حجم الشبكة",
+    "Play" to "تشغيل", "Pause" to "إيقاف مؤقت", "Playback speed" to "سرعة التشغيل",
+    "Can't play this video" to "تعذّر تشغيل هذا الفيديو", "File no longer exists" to "الملف لم يعد موجوداً",
+    "Camera" to "الكاميرا", "Location hidden by Android" to "تم إخفاء الموقع بواسطة أندرويد",
+    "More options" to "خيارات إضافية", "Share" to "مشاركة", "Favourite" to "إضافة للمفضلة",
+    "Edit" to "تعديل", "More" to "المزيد", "Info" to "معلومات", "Open with" to "فتح باستخدام",
+    "Copy to folder" to "نسخ إلى مجلد", "Move to folder" to "نقل إلى مجلد",
+    "Select" to "تحديد", "Delete forever?" to "حذف نهائياً؟"
+)
+
+fun localizedText(value: String, language: AppLanguage): String {
+    if (language != AppLanguage.ARABIC) return value
+    arabic[value]?.let { return it }
+    val selected = Regex("""^(\\d[\\d,]*) selected$""").matchEntire(value)
+    if (selected != null) return "تم تحديد ${selected.groupValues[1]}"
+    val count = Regex("""^(\\d[\\d,]*) (item|items)$""").matchEntire(value)
+    if (count != null) return "${count.groupValues[1]} عنصر"
+    val deleted = Regex("""^Delete ([\\d,]+) items\\?$""").matchEntire(value)
+    if (deleted != null) return "حذف ${deleted.groupValues[1]} عناصر؟"
+    val forever = Regex("""^Delete ([\\d,]+) items forever\\?$""").matchEntire(value)
+    if (forever != null) return "حذف ${forever.groupValues[1]} عناصر نهائياً؟"
+    val duration = Regex("""^(\\d+) s$""").matchEntire(value)
+    if (duration != null) return "${duration.groupValues[1]} ث"
+    return value
+}
+
+@Composable
+fun GalleryText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    style: TextStyle = LocalTextStyle.current,
+) {
+    MaterialText(
+        text = localizedText(text, LocalAppLanguage.current),
+        modifier = modifier,
+        color = color,
+        fontSize = fontSize,
+        fontStyle = fontStyle,
+        fontWeight = fontWeight,
+        fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration,
+        textAlign = textAlign,
+        lineHeight = lineHeight,
+        overflow = overflow,
+        softWrap = softWrap,
+        maxLines = maxLines,
+        minLines = minLines,
+        style = style,
+    )
+}
