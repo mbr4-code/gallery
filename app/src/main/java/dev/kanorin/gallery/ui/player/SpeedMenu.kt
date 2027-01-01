@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import dev.kanorin.gallery.ui.common.GalleryText as Text
+import androidx.compose.material3.Text
+import dev.kanorin.gallery.ui.common.GalleryText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -69,7 +70,7 @@ fun SpeedMenu(current: Float, landscape: Boolean, onPick: (Float) -> Unit, onDis
                 .background(GalleryColors.SpeedMenuBg, MenuShape)
                 .padding(6.dp),
         ) {
-            Text("Playback speed".uppercase(), style = HeaderStyle, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 4.dp))
+            GalleryText("Playback speed".uppercase(), style = HeaderStyle, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 4.dp))
             PlaybackSpeed.OPTIONS.chunked(if (landscape) 2 else 1).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     row.forEach { speed ->
