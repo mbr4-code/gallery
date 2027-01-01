@@ -3,7 +3,6 @@ package dev.kanorin.gallery.ui.common
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +18,6 @@ private val EmptyStyle = TextStyle(color = GalleryColors.Muted, fontSize = 14.sp
 internal fun EmptyText(text: String, tag: String) {
     // Centred above the keyboard: a search with no results is read while typing.
     Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
-        Text(text, style = EmptyStyle, modifier = Modifier.testTag(tag))
+        GalleryText(text, style = EmptyStyle, modifier = Modifier.testTag(tag))
     }
 }
