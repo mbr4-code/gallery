@@ -68,6 +68,7 @@ const val SETTINGS_BACK_TAG = "settings-back"
 const val DELETE_ASKS_TAG = "settings-delete-asks"
 const val SHOW_HIDDEN_TAG = "settings-show-hidden"
 const val LANGUAGE_TAG = "settings-language"
+fun languageTag(language: AppLanguage) = "settings-language-${language.name.lowercase()}"
 const val PERMISSIONS_ROW_TAG = "settings-permissions"
 const val GRID_ALL_TAG = "settings-grid-all"
 const val GRID_FOLDERS_TAG = "settings-grid-folders"
@@ -107,7 +108,7 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onPermissions: () -> 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("App language", style = RowTitleStyle, modifier = Modifier.weight(1f))
-            Choices(AppLanguage.entries, language, { if (it == AppLanguage.ARABIC) "العربية" else "English" }, { "settings-language-${it.name.lowercase()}" }) {
+            Choices(AppLanguage.entries, language, { if (it == AppLanguage.ARABIC) "العربية" else "English" }, ::languageTag) {
                 scope.launch { settings.setLanguage(it) }
             }
         }
