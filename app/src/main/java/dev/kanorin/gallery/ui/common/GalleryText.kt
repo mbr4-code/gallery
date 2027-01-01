@@ -61,6 +61,11 @@ private val arabic = mapOf(
     "Play" to "تشغيل", "Pause" to "إيقاف مؤقت", "Playback speed" to "سرعة التشغيل",
     "Can't play this video" to "تعذّر تشغيل هذا الفيديو", "File no longer exists" to "الملف لم يعد موجوداً",
     "Camera" to "الكاميرا", "Location hidden by Android" to "تم إخفاء الموقع بواسطة أندرويد",
+    "Rotation locked" to "تم قفل تدوير الشاشة", "Rotation unlocked" to "تم إلغاء قفل تدوير الشاشة",
+    "Duration" to "المدة", "Resolution" to "الدقة", "Codec" to "الترميز", "Path" to "المسار",
+    "Unlock rotation" to "إلغاء قفل التدوير", "Lock rotation" to "قفل التدوير", "Rotate" to "تدوير",
+    "Couldn't open it" to "تعذّر فتح العنصر", "Couldn't open the editor" to "تعذّر فتح المحرر",
+    "couldn't ask for media location" to "تعذّر طلب إذن موقع الوسائط",
     "More options" to "خيارات إضافية", "Share" to "مشاركة", "Favourite" to "إضافة للمفضلة",
     "Edit" to "تعديل", "More" to "المزيد", "Info" to "معلومات", "Open with" to "فتح باستخدام",
     "Copy to folder" to "نسخ إلى مجلد", "Move to folder" to "نقل إلى مجلد",
@@ -83,6 +88,12 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (daysLeft != null) return "متبقي ${daysLeft.groupValues[1]} يوم"
     val retention = Regex("""^Restore any time within (\d+) days$""").matchEntire(value)
     if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
+    val addTo = Regex("""^Add to (.+)$""").matchEntire(value)
+    if (addTo != null) return "إضافة إلى ${addTo.groupValues[1]}"
+    val skipBack = Regex("""^Skip back (\\d+) s$""").matchEntire(value)
+    if (skipBack != null) return "تراجع ${skipBack.groupValues[1]} ثوانٍ"
+    val skipForward = Regex("""^Skip forward (\\d+) s$""").matchEntire(value)
+    if (skipForward != null) return "تقديم ${skipForward.groupValues[1]} ثوانٍ"
     val selected = Regex("""^(\d[\d,]*) selected$""").matchEntire(value)
     if (selected != null) return "تم تحديد ${selected.groupValues[1]}"
     val count = Regex("""^(\d[\d,]*) (item|items)$""").matchEntire(value)
