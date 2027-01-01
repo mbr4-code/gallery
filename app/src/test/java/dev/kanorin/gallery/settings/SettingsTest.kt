@@ -23,6 +23,14 @@ class SettingsTest {
         assertFalse(settings.manageMediaPromptDismissed.first())
     }
 
+    @Test fun languageDefaultsToEnglishAndRoundTrips() = runTest {
+        assertEquals(AppLanguage.ENGLISH, settings.language.first())
+        settings.setLanguage(AppLanguage.ARABIC)
+        assertEquals(AppLanguage.ARABIC, settings.language.first())
+        settings.setLanguage(AppLanguage.ENGLISH)
+        assertEquals(AppLanguage.ENGLISH, settings.language.first())
+    }
+
     @Test fun skipSecondsRoundTrips() = runTest {
         settings.setSkipSeconds(5)
         assertEquals(5, settings.skipSeconds.first())
