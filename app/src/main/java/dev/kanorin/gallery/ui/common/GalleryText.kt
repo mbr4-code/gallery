@@ -63,12 +63,18 @@ private val arabic = mapOf(
     "Copy to folder" to "نسخ إلى مجلد", "Move to folder" to "نقل إلى مجلد",
     "Select" to "تحديد", "Delete forever?" to "حذف نهائياً؟",
     "Search" to "بحث", "No media found" to "لم يتم العثور على وسائط",
+    "Hide folder" to "إخفاء المجلد", "Unhide folder" to "إظهار المجلد",
+    "some may take a moment to show" to "قد يستغرق ظهورها لحظات",
+    "Open settings" to "فتح الإعدادات",
     "Sort direction" to "اتجاه الترتيب"
 )
 
 fun localizedText(value: String, language: AppLanguage): String {
     if (language != AppLanguage.ARABIC) return value
     arabic[value]?.let { return it }
+    if (value.startsWith("Gallery ")) return "المعرض " + value.removePrefix("Gallery ")
+    val retention = Regex("""^Restore any time within (\\d+) days$""").matchEntire(value)
+    if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
     val selected = Regex("""^(\d[\d,]*) selected$""").matchEntire(value)
     if (selected != null) return "تم تحديد ${selected.groupValues[1]}"
     val count = Regex("""^(\d[\d,]*) (item|items)$""").matchEntire(value)
@@ -97,6 +103,10 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (moved != null) return "تم نقل ${moved.groupValues[1]} عنصر"
     val copied = Regex("""^Copied ([\d,]+) items?$""").matchEntire(value)
     if (copied != null) return "تم نسخ ${copied.groupValues[1]} عنصر"
+    val movedToBin = Regex("""^([\\d,]+) moved to Recycle bin$""").matchEntire(value)
+    if (movedToBin != null) return "تم نقل ${movedToBin.groupValues[1]} إلى سلة المحذوفات"
+    val undoFailed = Regex("""^([\\d,]+) couldn't be restored — they're in the Recycle bin$""").matchEntire(value)
+    if (undoFailed != null) return "تعذّرت استعادة ${undoFailed.groupValues[1]}؛ ما زالت في سلة المحذوفات"
     val deletingForever = Regex("""^([\d,]+) deleted permanently$""").matchEntire(value)
     if (deletingForever != null) return "تم حذف ${deletingForever.groupValues[1]} نهائياً"
     val failed = Regex("""^([\d,]+) couldn't be (deleted|restored|moved|copied)$""").matchEntire(value)
@@ -109,6 +119,7 @@ fun localizedText(value: String, language: AppLanguage): String {
         }
         return "تعذّر ${verb} (${failed.groupValues[1]})"
     }
+    if (value.contains(" · some may take a moment to show")) return localizedText(value.substringBefore(" · some may take a moment to show"), language) + " · قد يستغرق ظهورها لحظات"
     return value
 }
 
