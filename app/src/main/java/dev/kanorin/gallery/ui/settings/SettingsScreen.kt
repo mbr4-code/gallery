@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.kanorin.gallery.BuildConfig
+import dev.kanorin.gallery.settings.AppLanguage
 import dev.kanorin.gallery.settings.DeleteChoice
 import dev.kanorin.gallery.settings.Settings
 import dev.kanorin.gallery.ui.common.BigBarButton
@@ -66,6 +67,7 @@ const val PERMISSIONS_ROUTE = "settings/permissions"
 const val SETTINGS_BACK_TAG = "settings-back"
 const val DELETE_ASKS_TAG = "settings-delete-asks"
 const val SHOW_HIDDEN_TAG = "settings-show-hidden"
+const val LANGUAGE_TAG = "settings-language"
 const val PERMISSIONS_ROW_TAG = "settings-permissions"
 const val GRID_ALL_TAG = "settings-grid-all"
 const val GRID_FOLDERS_TAG = "settings-grid-folders"
@@ -96,8 +98,20 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onPermissions: () -> 
     val gridFolders by settings.gridFolders.collectAsState(Settings.DEFAULT_GRID_FOLDERS)
     val gridInside by settings.gridInside.collectAsState(Settings.DEFAULT_GRID_INSIDE)
     val showHidden by settings.showHidden.collectAsState(Settings.DEFAULT_SHOW_HIDDEN)
+    val language by settings.language.collectAsState(AppLanguage.ENGLISH)
 
     SettingsFrame("Settings", onBack) {
+        Section("Language")
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("App language", style = RowTitleStyle, modifier = Modifier.weight(1f))
+            Choices(AppLanguage.entries, language, { if (it == AppLanguage.ARABIC) "العربية" else "English" }, { "settings-language-${it.name.lowercase()}" }) {
+                scope.launch { settings.setLanguage(it) }
+            }
+        }
+
         Section("Video")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
