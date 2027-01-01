@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.Lifecycle
 import dev.kanorin.gallery.BuildConfig
+import dev.kanorin.gallery.settings.AppLanguage
 import dev.kanorin.gallery.settings.DeleteChoice
 import dev.kanorin.gallery.settings.MemoryStore
 import dev.kanorin.gallery.settings.Settings
@@ -132,6 +133,15 @@ class SettingsScreenTest {
         rule.waitForIdle()
         assertEquals(true, read { it.showHidden })
         tag(SHOW_HIDDEN_TAG).assertIsOn()
+    }
+
+    @Test fun languageChoiceIsSaved() {
+        show()
+        tag(languageTag(AppLanguage.ENGLISH)).assertIsSelected()
+        tag(languageTag(AppLanguage.ARABIC)).performClick()
+        rule.waitForIdle()
+        assertEquals(AppLanguage.ARABIC, read { it.language })
+        tag(languageTag(AppLanguage.ARABIC)).assertIsSelected()
     }
 
     @Test fun permissionsRowSectionsAndFooter() {
