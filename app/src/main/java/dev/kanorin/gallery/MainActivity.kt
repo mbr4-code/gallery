@@ -7,6 +7,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideIntoContainer
+import androidx.compose.animation.slideOutOfContainer
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -154,13 +160,23 @@ object Routes {
 
 /** [start] is for tests that open one screen directly. [pendingView] (a VIEW intent's viewer / player) opens over it once. */
 @Composable
+private const val NAV_MS = 260
+
 internal fun GalleryNavHost(
     start: String = Routes.MAIN,
     pendingView: String? = null,
     onViewOpened: () -> Unit = {},
     nav: NavHostController = rememberNavController(),
 ) {
-    NavHost(nav, startDestination = start) {
+    // Logical directions (Start / End), so the motion mirrors itself in RTL: forward comes in from the End edge.
+    NavHost(
+        nav,
+        startDestination = start,
+        enterTransition = { fadeIn(tween(NAV_MS)) + slideIntoContainer(SlideDirection.Start, tween(NAV_MS)) { it / 8 } },
+        exitTransition = { fadeOut(tween(NAV_MS)) + slideOutOfContainer(SlideDirection.Start, tween(NAV_MS)) { it / 8 } },
+        popEnterTransition = { fadeIn(tween(NAV_MS)) + slideIntoContainer(SlideDirection.End, tween(NAV_MS)) { it / 8 } },
+        popExitTransition = { fadeOut(tween(NAV_MS)) + slideOutOfContainer(SlideDirection.End, tween(NAV_MS)) { it / 8 } },
+    ) {
         composable(Routes.MAIN) {
             MainScreen(
                 viewModel(factory = MainViewModel.Factory),
@@ -200,7 +216,7 @@ internal fun GalleryNavHost(
             SettingsScreen(settings, onBack = nav::popBackStack, onPermissions = { nav.navigate(Routes.PERMISSIONS) })
         }
         composable(Routes.PERMISSIONS) { PermissionsSettingsScreen(onBack = nav::popBackStack) }
-        composable(Routes.VIEWER, arguments = VIEWER_ARGUMENTS) { entry ->
+        composable(Routes.VIEWER, arguments = VIEWER_ARGUMENTS, enterTransition = { fadeIn(tween(NAV_MS)) }, exitTransition = { fadeOut(tween(NAV_MS)) }, popEnterTransition = { fadeIn(tween(NAV_MS)) }, popExitTransition = { fadeOut(tween(NAV_MS)) }) { entry ->
             val vm: ViewerViewModel = viewModel(factory = ViewerViewModel.Factory)
             val activity = LocalActivity.current
             // Once only; opened by another app, back returns there.
@@ -212,10 +228,10 @@ internal fun GalleryNavHost(
             BackHandler(enabled = vm.args.fromIntent) { close() }
             ViewerScreen(vm, onBack = { close() }, onNavigate = { nav.navigate(it) }, onPickFolder = { nav.navigate(Routes.PICK_FOLDER) })
         }
-        composable(Routes.PLAYER, arguments = listOf(navArgument(PLAYER_ARG) { type = NavType.StringType })) { entry ->
+        composable(Routes.PLAYER, arguments = listOf(navArgument(PLAYER_ARG) { type = NavType.StringType }), enterTransition = { fadeIn(tween(NAV_MS)) }, exitTransition = { fadeOut(tween(NAV_MS)) }, popEnterTransition = { fadeIn(tween(NAV_MS)) }, popExitTransition = { fadeOut(tween(NAV_MS)) }) { entry ->
             PlayerRoute(nav, entry)
         }
-        composable(Routes.PLAYER_INTENT, arguments = PLAYER_INTENT_ARGUMENTS) { entry -> PlayerRoute(nav, entry) }
+        composable(Routes.PLAYER_INTENT, arguments = PLAYER_INTENT_ARGUMENTS, enterTransition = { fadeIn(tween(NAV_MS)) }, exitTransition = { fadeOut(tween(NAV_MS)) }, popEnterTransition = { fadeIn(tween(NAV_MS)) }, popExitTransition = { fadeOut(tween(NAV_MS)) }) { entry -> PlayerRoute(nav, entry) }
     }
     // The lowest viewer / player on the back stack, tracked here: Navigation's own back-stack list is restricted API.
     var openWith by rememberSaveable { mutableStateOf<String?>(null) }

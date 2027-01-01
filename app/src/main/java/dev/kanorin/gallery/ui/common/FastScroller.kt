@@ -38,6 +38,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -98,6 +100,8 @@ fun FastScroller(
     val density = LocalDensity.current
     val handlePx = with(density) { HandleHeight.roundToPx() }
     val slidePx = with(density) { SlideIn.roundToPx() }
+    // The bar is pinned to the End edge: it must slide in from that side in both directions.
+    val fromEdge = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -slidePx else slidePx
 
     LaunchedEffect(gridState) {
         // drop(1): arriving on screen is not a scroll.
@@ -136,8 +140,8 @@ fun FastScroller(
     Box(modifier.fillMaxHeight().onSizeChanged { trackPx = it.height }) {
         AnimatedVisibility(
             visible = shown,
-            enter = fadeIn(tween(FADE_MS)) + slideInHorizontally(tween(FADE_MS)) { slidePx },
-            exit = fadeOut(tween(FADE_MS)) + slideOutHorizontally(tween(FADE_MS)) { slidePx },
+            enter = fadeIn(tween(FADE_MS)) + slideInHorizontally(tween(FADE_MS)) { fromEdge },
+            exit = fadeOut(tween(FADE_MS)) + slideOutHorizontally(tween(FADE_MS)) { fromEdge },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset { IntOffset(0, ((drag.value ?: gridFraction) * (trackPx - handlePx).coerceAtLeast(0)).roundToInt()) },
