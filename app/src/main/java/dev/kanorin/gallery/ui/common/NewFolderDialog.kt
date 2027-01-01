@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,12 +102,12 @@ fun NewFolderDialog(
                         .border(1.5.dp, if (focused) GalleryColors.Accent else GalleryColors.FieldBorder, FieldShape)
                         .padding(horizontal = 12.dp, vertical = 11.dp),
                 ) {
-                    if (text.text.isEmpty()) Text("Folder name", style = FieldStyle.copy(color = GalleryColors.Muted), maxLines = 1)
+                    if (text.text.isEmpty()) GalleryText("Folder name", style = FieldStyle.copy(color = GalleryColors.Muted), maxLines = 1)
                     field()
                 }
             },
         )
-        Text(
+        GalleryText(
             error?.message.orEmpty(), style = ErrorStyle,
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp).heightIn(min = 16.dp),
         )
