@@ -20,6 +20,9 @@ import androidx.compose.ui.platform.LocalTextStyle
 val LocalAppLanguage = compositionLocalOf { AppLanguage.ENGLISH }
 
 private val arabic = mapOf(
+    "Today" to "اليوم", "Yesterday" to "أمس", "This week" to "هذا الأسبوع", "Earlier" to "سابقاً",
+    "Search photos" to "البحث في الصور", "Search folders" to "البحث في المجلدات",
+    "All" to "الكل", "Grid" to "الشبكة", "New folder" to "مجلد جديد",
     "Settings" to "الإعدادات", "Language" to "اللغة", "App language" to "لغة التطبيق",
     "Video" to "الفيديو", "Skip on double-tap" to "التقديم بالنقر المزدوج", "Hold speed" to "سرعة الضغط المطوّل",
     "Delete" to "الحذف", "Delete asks every time" to "طلب التأكيد عند كل حذف",
