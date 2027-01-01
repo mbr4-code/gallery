@@ -61,6 +61,8 @@ private val arabic = mapOf(
     "Play" to "تشغيل", "Pause" to "إيقاف مؤقت", "Playback speed" to "سرعة التشغيل",
     "Can't play this video" to "تعذّر تشغيل هذا الفيديو", "File no longer exists" to "الملف لم يعد موجوداً",
     "Camera" to "الكاميرا", "Location hidden by Android" to "تم إخفاء الموقع بواسطة أندرويد",
+    "Taken" to "تاريخ الالتقاط", "flash" to "فلاش", "no flash" to "بدون فلاش",
+    "Normal" to "عادي", "The SD card isn't available" to "بطاقة الذاكرة غير متاحة",
     "Rotation locked" to "تم قفل تدوير الشاشة", "Rotation unlocked" to "تم إلغاء قفل تدوير الشاشة",
     "Duration" to "المدة", "Resolution" to "الدقة", "Codec" to "الترميز", "Path" to "المسار",
     "Unlock rotation" to "إلغاء قفل التدوير", "Lock rotation" to "قفل التدوير", "Rotate" to "تدوير",
@@ -88,6 +90,10 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (daysLeft != null) return "متبقي ${daysLeft.groupValues[1]} يوم"
     val retention = Regex("""^Restore any time within (\d+) days$""").matchEntire(value)
     if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
+    val createdFolder = Regex("""^Folder “(.+)” created$""").matchEntire(value)
+    if (createdFolder != null) return "تم إنشاء المجلد «${createdFolder.groupValues[1]}»"
+    val modified = Regex("""^modified (.+)$""").matchEntire(value)
+    if (modified != null) return "تم التعديل ${modified.groupValues[1]}"
     val addTo = Regex("""^Add to (.+)$""").matchEntire(value)
     if (addTo != null) return "إضافة إلى ${addTo.groupValues[1]}"
     val skipBack = Regex("""^Skip back (\d+) s$""").matchEntire(value)
@@ -139,7 +145,18 @@ fun localizedText(value: String, language: AppLanguage): String {
         return "تعذّر ${verb} (${failed.groupValues[1]})"
     }
     if (" · " in value) return value.split(" · ").joinToString(" · ") { localizedText(it, language) }
-    return value
+    val dateWords = mapOf(
+        "Mon" to "الاثنين", "Tue" to "الثلاثاء", "Wed" to "الأربعاء",
+        "Thu" to "الخميس", "Fri" to "الجمعة", "Sat" to "السبت", "Sun" to "الأحد",
+        "Jan" to "يناير", "Feb" to "فبراير", "Mar" to "مارس", "Apr" to "أبريل",
+        "May" to "مايو", "Jun" to "يونيو", "Jul" to "يوليو", "Aug" to "أغسطس",
+        "Sep" to "سبتمبر", "Oct" to "أكتوبر", "Nov" to "نوفمبر", "Dec" to "ديسمبر",
+    )
+    var localized = value
+    dateWords.forEach { (english, translated) ->
+        localized = localized.replace(Regex("""\\b$english\\b"""), translated)
+    }
+    return localized
 }
 
 @Composable
