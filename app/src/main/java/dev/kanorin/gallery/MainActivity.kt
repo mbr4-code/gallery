@@ -37,6 +37,7 @@ import dev.kanorin.gallery.ui.bin.BinScreen
 import dev.kanorin.gallery.ui.bin.BinViewModel
 import dev.kanorin.gallery.ui.common.SelectionActions
 import dev.kanorin.gallery.ui.common.ToastHost
+import dev.kanorin.gallery.ui.common.LocalAppLanguage
 import dev.kanorin.gallery.ui.folder.FAVOURITES_ROUTE
 import dev.kanorin.gallery.ui.folder.FOLDER_ARG
 import dev.kanorin.gallery.ui.folder.FOLDER_ROUTE
@@ -88,6 +89,7 @@ class MainActivity : ComponentActivity() {
             val language by graph.settings.language.collectAsStateWithLifecycle(AppLanguage.ENGLISH)
             GalleryTheme {
                 CompositionLocalProvider(
+                    LocalAppLanguage provides language,
                     LocalLayoutDirection provides if (language == AppLanguage.ARABIC) LayoutDirection.Rtl else LayoutDirection.Ltr,
                 ) {
                 // Above every screen, so a toast or an op's progress line shows wherever the user is.
