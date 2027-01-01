@@ -20,6 +20,7 @@ val LocalAppLanguage = compositionLocalOf { AppLanguage.ENGLISH }
 
 private val arabic = mapOf(
     "Today" to "اليوم", "Yesterday" to "أمس", "This week" to "هذا الأسبوع", "Earlier" to "سابقاً",
+    "Last day" to "اليوم الأخير",
     "Search photos" to "البحث في الصور", "Search folders" to "البحث في المجلدات",
     "All" to "الكل", "Grid" to "الشبكة", "New folder" to "مجلد جديد",
     "Settings" to "الإعدادات", "Language" to "اللغة", "App language" to "لغة التطبيق",
@@ -64,8 +65,8 @@ private val arabic = mapOf(
     "Edit" to "تعديل", "More" to "المزيد", "Info" to "معلومات", "Open with" to "فتح باستخدام",
     "Copy to folder" to "نسخ إلى مجلد", "Move to folder" to "نقل إلى مجلد",
     "Select" to "تحديد", "Delete forever?" to "حذف نهائياً؟",
-    "Search" to "بحث", "No media found" to "لم يتم العثور على وسائط",
-    "Hide folder" to "إخفاء المجلد", "Unhide folder" to "إظهار المجلد",
+    "Search" to "بحث", "No media found" to "لم يتم العثور على وسائط", "Grid size" to "حجم الشبكة",
+    "Hide folder" to "إخفاء المجلد", "Unhide folder" to "إظهار المجلد", "Unhide" to "إظهار",
     "some may take a moment to show" to "قد يستغرق ظهورها لحظات",
     "Open settings" to "فتح الإعدادات",
     "Sort direction" to "اتجاه الترتيب"
@@ -75,6 +76,8 @@ fun localizedText(value: String, language: AppLanguage): String {
     if (language != AppLanguage.ARABIC) return value
     arabic[value]?.let { return it }
     if (value.startsWith("Gallery ")) return "المعرض " + value.removePrefix("Gallery ")
+    val daysLeft = Regex("""^(\\d+) days? left$""").matchEntire(value)
+    if (daysLeft != null) return "متبقي ${daysLeft.groupValues[1]} يوم"
     val retention = Regex("""^Restore any time within (\d+) days$""").matchEntire(value)
     if (retention != null) return "يمكن الاستعادة خلال ${retention.groupValues[1]} يوماً"
     val selected = Regex("""^(\d[\d,]*) selected$""").matchEntire(value)
