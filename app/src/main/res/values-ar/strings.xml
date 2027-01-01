@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المعرض</string>
+
+    <!-- Search pill -->
+    <string name="search_photos">ابحث في الصور</string>
+    <string name="search_folders">ابحث في المجلدات</string>
+    <string name="mode_all">الكل</string>
+    <string name="mode_folders">المجلدات</string>
+    <string name="menu">القائمة</string>
+
+    <!-- Empty states -->
+    <string name="empty_no_matching">لا توجد عناصر مطابقة</string>
+    <string name="empty_no_photos">لا توجد صور بعد</string>
+
+    <!-- Menu sheet -->
+    <string name="menu_sort_by">ترتيب حسب</string>
+    <string name="menu_show">عرض</string>
+    <string name="menu_group_by">تجميع حسب</string>
+    <string name="menu_view">نمط العرض</string>
+    <string name="menu_columns">الأعمدة</string>
+    <string name="menu_style_classic">كلاسيكي</string>
+    <string name="menu_style_rounded">دائري</string>
+    <string name="menu_style_airy">مريح</string>
+
+    <string name="group_day">يوم</string>
+    <string name="group_month">شهر</string>
+    <string name="group_year">سنة</string>
+    <string name="group_none">بدون</string>
+
+    <string name="chip_photos">الصور</string>
+    <string name="chip_videos">الفيديو</string>
+    <string name="chip_gifs">GIF</string>
+    <string name="chip_screenshots">لقطات الشاشة</string>
+    <string name="chip_favourites">المفضلة</string>
+
+    <string name="menu_recycle_bin">سلة المحذوفات</string>
+    <string name="menu_hidden_folders">المجلدات المخفية</string>
+    <string name="menu_settings">الإعدادات</string>
+    <string name="item_singular">عنصر</string>
+    <string name="item_plural">عناصر</string>
+</resources>

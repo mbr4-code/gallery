@@ -1,5 +1,11 @@
 package dev.kanorin.gallery.ui.common
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,18 +26,23 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.kanorin.gallery.R
 import dev.kanorin.gallery.ui.theme.GalleryColors
 
 enum class MainMode { ALL, FOLDERS }
@@ -54,30 +65,42 @@ fun SearchPill(
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(46.dp)
-            .clip(RoundedCornerShape(23.dp))
-            .background(GalleryColors.Surface2)
-            .padding(start = 15.dp, end = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        QueryField(mode, query, onQuery, Modifier.weight(1f))
-        Spacer(Modifier.width(Gap))
-        Box(Modifier.size(width = 1.dp, height = 22.dp).background(GalleryColors.PillDivider))
-        Spacer(Modifier.width(Gap + ModeStartMargin))
-        ModeButton(mode, onToggleMode)
-        // Gap 6 dp minus the mode button's -6 dp end margin: it sits flush against ⋮.
-        Box(
-            Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onMenu)
-                .testTag(PILL_MENU_TAG),
-            contentAlignment = Alignment.Center,
+    // Keep the outer pill chrome LTR so the 3-dots menu stays on the right side even in Arabic,
+    // while QueryField preserves the device's layout direction for natural RTL typing.
+    val originalDirection = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier
+                .fillMaxWidth()
+                .height(46.dp)
+                .clip(RoundedCornerShape(23.dp))
+                .background(GalleryColors.Surface2)
+                .padding(start = 15.dp, end = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(GalleryIcons.Dots, contentDescription = "Menu", tint = GalleryColors.Text, modifier = Modifier.size(20.dp))
+            CompositionLocalProvider(LocalLayoutDirection provides originalDirection) {
+                QueryField(mode, query, onQuery, Modifier.weight(1f))
+            }
+            Spacer(Modifier.width(Gap))
+            Box(Modifier.size(width = 1.dp, height = 22.dp).background(GalleryColors.PillDivider))
+            Spacer(Modifier.width(Gap + ModeStartMargin))
+            ModeButton(mode, onToggleMode)
+            // Gap 6 dp minus the mode button's -6 dp end margin: it sits flush against ⋮.
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onMenu)
+                    .testTag(PILL_MENU_TAG),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    GalleryIcons.Dots,
+                    contentDescription = stringResource(R.string.menu),
+                    tint = GalleryColors.Text,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }
@@ -102,7 +125,11 @@ private fun QueryField(mode: MainMode, query: String, onQuery: (String) -> Unit,
             decorationBox = { field ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) {
-                        Text(if (mode == MainMode.ALL) "Search photos" else "Search folders", style = PlaceholderStyle, maxLines = 1)
+                        Text(
+                            stringResource(if (mode == MainMode.ALL) R.string.search_photos else R.string.search_folders),
+                            style = PlaceholderStyle,
+                            maxLines = 1,
+                        )
                     }
                     field()
                 }
@@ -124,12 +151,27 @@ private fun ModeButton(mode: MainMode, onToggleMode: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(
-            if (mode == MainMode.ALL) GalleryIcons.Grid else GalleryIcons.Folder,
-            contentDescription = null,
-            tint = GalleryColors.Text,
-            modifier = Modifier.size(20.dp),
-        )
-        Text(if (mode == MainMode.ALL) "All" else "Folders", style = ModeStyle, maxLines = 1)
+        AnimatedContent(
+            targetState = mode,
+            transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.85f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.85f)) },
+            label = "mode-toggle",
+        ) { target ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            ) {
+                Icon(
+                    if (target == MainMode.ALL) GalleryIcons.Grid else GalleryIcons.Folder,
+                    contentDescription = null,
+                    tint = GalleryColors.Text,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    stringResource(if (target == MainMode.ALL) R.string.mode_all else R.string.mode_folders),
+                    style = ModeStyle,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }

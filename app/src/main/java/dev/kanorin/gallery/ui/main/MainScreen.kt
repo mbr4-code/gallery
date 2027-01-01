@@ -113,49 +113,62 @@ fun MainScreen(
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (mode) {
-                MainMode.ALL -> {
-                    columns?.let {
-                        TimelineGrid(
-                            layout, items, it, state = gridState, onColumns = viewModel::setColumns,
-                            selection = selection, onToggleSection = viewModel::toggleSection, pathsInOrder = viewModel::pathsInOrder,
-                            bottomClearance = if (addTarget != null) AddButtonClearance else 0.dp,
-                            onOpen = { i, item -> onNavigate(tileRoute(item, viewModel.filter.value, null, i)) },
-                        )
+            androidx.compose.animation.AnimatedContent(
+                targetState = mode,
+                transitionSpec = {
+                    val forward = targetState == MainMode.FOLDERS
+                    val enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally { if (forward) it / 8 else -it / 8 }
+                    val exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutHorizontally { if (forward) -it / 8 else it / 8 }
+                    androidx.compose.animation.ContentTransform(enter, exit)
+                },
+                label = "main-mode",
+            ) { currentMode ->
+                when (currentMode) {
+                    MainMode.ALL -> {
+                        Box(Modifier.fillMaxSize()) {
+                            columns?.let {
+                                TimelineGrid(
+                                    layout, items, it, state = gridState, onColumns = viewModel::setColumns,
+                                    selection = selection, onToggleSection = viewModel::toggleSection, pathsInOrder = viewModel::pathsInOrder,
+                                    bottomClearance = if (addTarget != null) AddButtonClearance else 0.dp,
+                                    onOpen = { i, item -> onNavigate(tileRoute(item, viewModel.filter.value, null, i)) },
+                                )
+                            }
+                            // Once Room has answered for this filter, an empty grid says why; "No photos yet" waits for the first pass.
+                            if (answered == 0) {
+                                if (filter.narrowed) EmptyText(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.empty_no_matching), MAIN_EMPTY_TAG)
+                                else if (!firstSync) EmptyText(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.empty_no_photos), MAIN_EMPTY_TAG)
+                            }
+                            addTarget?.let { target ->
+                                AddingButton(
+                                    viewModel, File(target).name, onClick = { choosing = true },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .windowInsetsPadding(WindowInsets.navigationBars)
+                                        .padding(bottom = AddButtonLift),
+                                )
+                            }
+                        }
                     }
-                    // Once Room has answered for this filter, an empty grid says why; "No photos yet" waits for the first pass.
-                    if (answered == 0) {
-                        if (filter.narrowed) EmptyText("No matching items", MAIN_EMPTY_TAG)
-                        else if (!firstSync) EmptyText("No photos yet", MAIN_EMPTY_TAG)
-                    }
-                    addTarget?.let { target ->
-                        AddingButton(
-                            viewModel, File(target).name, onClick = { choosing = true },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .windowInsetsPadding(WindowInsets.navigationBars)
-                                .padding(bottom = AddButtonLift),
-                        )
-                    }
-                }
-                MainMode.FOLDERS -> {
-                    val model = folders
-                    val shown = remember(model, query) {
-                        model?.let { it.copy(arranged = FolderOrdering.filter(it.arranged, query)) }
-                    }
-                    val cols = folderColumns
-                    val canRename by viewModel.renameCheck.collectAsStateWithLifecycle()
-                    if (shown != null && cols != null) {
-                        FoldersGrid(
-                            shown, cols, canRename,
-                            onColumns = viewModel::setFolderColumns,
-                            onOpen = { onNavigate(folderRoute(it)) },
-                            onNewFolder = { newFolder = true },
-                            onTogglePin = viewModel::togglePin,
-                            onHide = viewModel::toggleFolderHidden,
-                            onRename = { renaming = it.path },
-                            state = foldersState,
-                        )
+                    MainMode.FOLDERS -> {
+                        val model = folders
+                        val shown = remember(model, query) {
+                            model?.let { it.copy(arranged = FolderOrdering.filter(it.arranged, query)) }
+                        }
+                        val cols = folderColumns
+                        val canRename by viewModel.renameCheck.collectAsStateWithLifecycle()
+                        if (shown != null && cols != null) {
+                            FoldersGrid(
+                                shown, cols, canRename,
+                                onColumns = viewModel::setFolderColumns,
+                                onOpen = { onNavigate(folderRoute(it)) },
+                                onNewFolder = { newFolder = true },
+                                onTogglePin = viewModel::togglePin,
+                                onHide = viewModel::toggleFolderHidden,
+                                onRename = { renaming = it.path },
+                                state = foldersState,
+                            )
+                        }
                     }
                 }
             }
