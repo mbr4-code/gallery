@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import dev.kanorin.gallery.ui.common.GalleryText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,8 +65,8 @@ fun SelectionBar(
     ) {
         BarButton(GalleryIcons.Close, "Close", onClose)
         Column(Modifier.weight(1f)) {
-            Text(String.format(Locale.ENGLISH, "%,d selected", count), style = CountStyle, maxLines = 1)
-            Text(Formatter.formatShortFileSize(context, totalBytes), style = SizeStyle, maxLines = 1)
+            GalleryText(String.format(Locale.ENGLISH, "%,d selected", count), style = CountStyle, maxLines = 1)
+            GalleryText(Formatter.formatShortFileSize(context, totalBytes), style = SizeStyle, maxLines = 1)
         }
         BarButton(GalleryIcons.SelectAll, "Select all", onSelectAll)
         BarButton(GalleryIcons.Share, "Share", onShare)
@@ -77,11 +76,11 @@ fun SelectionBar(
             BarButton(GalleryIcons.Dots, "More", onClick = { menu = true })
             DropdownMenu(menu, onDismissRequest = { menu = false }, containerColor = GalleryColors.Surface2) {
                 DropdownMenuItem(
-                    text = { Text("Move to folder") }, onClick = { menu = false; onMoveToFolder() },
+                    text = { GalleryText("Move to folder") }, onClick = { menu = false; onMoveToFolder() },
                     modifier = Modifier.testTag(MOVE_TO_FOLDER_TAG),
                 )
                 DropdownMenuItem(
-                    text = { Text("Copy to folder") }, onClick = { menu = false; onCopyToFolder() },
+                    text = { GalleryText("Copy to folder") }, onClick = { menu = false; onCopyToFolder() },
                     modifier = Modifier.testTag(COPY_TO_FOLDER_TAG),
                 )
             }
