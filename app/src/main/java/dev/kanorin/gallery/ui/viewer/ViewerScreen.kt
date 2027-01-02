@@ -54,7 +54,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import dev.kanorin.gallery.R
+import dev.kanorin.gallery.settings.ViewerTransition
+import dev.kanorin.gallery.ui.common.descRes
+import dev.kanorin.gallery.ui.common.labelRes
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -194,6 +200,7 @@ private fun BoxScope.GridViewer(
 
     val start = remember { vm.page.coerceIn(0, count - 1) }
     val pager = rememberPagerState(initialPage = start) { items.itemCount }
+    val transition by vm.viewerTransition.collectAsStateWithLifecycle(dev.kanorin.gallery.settings.Settings.DEFAULT_TRANSITION)
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect(vm::setPage) }
     val exists = remember { mutableStateMapOf<String, Boolean>() }
     val current = pager.currentPage.takeIf { it < count }?.let { items.peek(it) }
@@ -203,12 +210,14 @@ private fun BoxScope.GridViewer(
         HorizontalPager(
             pager,
             key = items.itemKey { it.path },
-            pageSpacing = PageGap,
+            pageSpacing = if (transition == dev.kanorin.gallery.settings.ViewerTransition.SLIDE) PageGap else 0.dp,
             modifier = Modifier.fillMaxWidth().weight(1f).testTag(VIEWER_PAGER_TAG),
         ) { i ->
             val item = items[i]
             if (item != null) {
-                Page(item, exists, onToggleBars, onVertical, onPlay = { onNavigate(playerRoute(item.path)) })
+                Box(Modifier.fillMaxSize().viewerPageTransition(pager, i, transition)) {
+                    Page(item, exists, onToggleBars, onVertical, onPlay = { onNavigate(playerRoute(item.path)) })
+                }
             }
         }
         if (details && current != null) {
@@ -219,6 +228,7 @@ private fun BoxScope.GridViewer(
     DeleteDialogHost(vm.actions)
     if (current == null) return
     var menu by remember { mutableStateOf<MenuAt?>(null) }
+    var pickTransition by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val toasts = LocalToasts.current
     val scope = rememberCoroutineScope()
@@ -228,6 +238,7 @@ private fun BoxScope.GridViewer(
             expanded = menu == at,
             onDismiss = { menu = null },
             onInfo = { onDetails(true) },
+            onTransition = { pickTransition = true },
             onOpenWith = {
                 launch(context, { toasts.show(it) }, "Couldn't open it") {
                     mediaUri(context, current)?.let { handOffIntent(Intent.ACTION_VIEW, it, current.mimeType) }
@@ -235,6 +246,7 @@ private fun BoxScope.GridViewer(
             },
             onCopy = { vm.beginTransfer(Transfer.COPY, current.path); onPickFolder() },
             onMove = { vm.beginTransfer(Transfer.MOVE, current.path); onPickFolder() },
+            currentTransition = transition,
         )
     }
     AnimatedVisibility(bars, Modifier.align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
@@ -258,6 +270,13 @@ private fun BoxScope.GridViewer(
             onDelete = if (exists[current.path] == false) null else { { vm.delete(current.path) } },
             onMore = { menu = MenuAt.BOTTOM },
         ) { moreItems(MenuAt.BOTTOM) }
+    }
+    if (pickTransition) {
+        TransitionPickerDialog(
+            current = transition,
+            onSelect = { vm.setViewerTransition(it); pickTransition = false },
+            onDismiss = { pickTransition = false },
+        )
     }
 }
 
@@ -367,14 +386,19 @@ private fun TopBar(title: String, time: String, onBack: () -> Unit, onMenu: (() 
             .testTag(VIEWER_TOP_BAR_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarButton(GalleryIcons.Back, "Back", onBack)
+        BarButton(GalleryIcons.Back, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_back), onBack)
         Column(Modifier.weight(1f).padding(start = 6.dp)) {
             Text(title, style = TitleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag(VIEWER_TITLE_TAG))
             Text(time, style = TimeStyle, maxLines = 1, modifier = Modifier.testTag(VIEWER_TIME_TAG))
         }
         if (onMenu != null) {
             Box {
-                BarButton(GalleryIcons.Dots, "More options", onMenu, Modifier.testTag(VIEWER_MENU_TAG))
+                BarButton(
+                    GalleryIcons.Dots,
+                    androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_more_options),
+                    onMenu,
+                    Modifier.testTag(VIEWER_MENU_TAG),
+                )
                 menu()
             }
         }
@@ -395,28 +419,72 @@ private fun ActionsBar(
     modifier: Modifier = Modifier,
     menu: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().background(if (solid) GalleryColors.Surface else GalleryColors.ViewerScrim).testTag(VIEWER_ACTIONS_TAG)) {
+    val bgBrush = if (solid) {
+        Brush.verticalGradient(listOf(GalleryColors.Surface, GalleryColors.Surface))
+    } else {
+        Brush.verticalGradient(listOf(Color.Transparent, GalleryColors.ViewerScrim))
+    }
+    Column(modifier.fillMaxWidth().background(bgBrush).testTag(VIEWER_ACTIONS_TAG)) {
         if (solid) HorizontalDivider(color = GalleryColors.RowDivider)
         Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(top = 10.dp, bottom = 14.dp),
+            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(top = 12.dp, bottom = 14.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
-            Slot { Action(GalleryIcons.Share, "Share", ACTION_SHARE_TAG, Modifier.clickable(role = Role.Button, onClick = onShare)) }
+            Slot {
+                Action(
+                    GalleryIcons.Share,
+                    androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_share),
+                    ACTION_SHARE_TAG,
+                    Modifier.clickable(role = Role.Button, onClick = onShare),
+                )
+            }
             Slot {
                 if (favourite != null) {
+                    val heartScale by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (favourite) 1.16f else 1f,
+                        animationSpec = androidx.compose.animation.core.spring(
+                            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                            stiffness = androidx.compose.animation.core.Spring.StiffnessLow,
+                        ),
+                        label = "fav-bounce",
+                    )
                     Action(
-                        if (favourite) GalleryIcons.Heart else GalleryIcons.HeartOutline, "Favourite", ACTION_FAVOURITE_TAG,
+                        if (favourite) GalleryIcons.Heart else GalleryIcons.HeartOutline,
+                        androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_favourite),
+                        ACTION_FAVOURITE_TAG,
                         Modifier.toggleable(favourite, role = Role.Checkbox, onValueChange = onFavourite),
                         tint = if (favourite) GalleryColors.Heart else GalleryColors.ActionText,
+                        iconScale = heartScale,
                     )
                 }
             }
-            Slot { Action(GalleryIcons.Edit, "Edit", ACTION_EDIT_TAG, Modifier.clickable(role = Role.Button, onClick = onEdit)) }
-            Slot { if (onDelete != null) Action(GalleryIcons.Trash, "Delete", ACTION_DELETE_TAG, Modifier.clickable(role = Role.Button, onClick = onDelete)) }
+            Slot {
+                Action(
+                    GalleryIcons.Edit,
+                    androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_edit),
+                    ACTION_EDIT_TAG,
+                    Modifier.clickable(role = Role.Button, onClick = onEdit),
+                )
+            }
+            Slot {
+                if (onDelete != null) {
+                    Action(
+                        GalleryIcons.Trash,
+                        androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_delete),
+                        ACTION_DELETE_TAG,
+                        Modifier.clickable(role = Role.Button, onClick = onDelete),
+                    )
+                }
+            }
             Slot {
                 if (onMore != null) {
                     Box {
-                        Action(GalleryIcons.Dots, "More", ACTION_MORE_TAG, Modifier.clickable(role = Role.Button, onClick = onMore))
+                        Action(
+                            GalleryIcons.Dots,
+                            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_more),
+                            ACTION_MORE_TAG,
+                            Modifier.clickable(role = Role.Button, onClick = onMore),
+                        )
                         menu()
                     }
                 }
@@ -431,35 +499,108 @@ private fun androidx.compose.foundation.layout.RowScope.Slot(content: @Composabl
 }
 
 @Composable
-private fun Action(icon: ImageVector, label: String, tag: String, click: Modifier, tint: Color = GalleryColors.ActionText) {
+private fun Action(
+    icon: ImageVector,
+    label: String,
+    tag: String,
+    click: Modifier,
+    tint: Color = GalleryColors.ActionText,
+    iconScale: Float = 1f,
+) {
     Column(
         click.padding(horizontal = 8.dp, vertical = 2.dp).testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .size(20.dp)
+                .graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
+        )
         Text(label, style = ActionStyle, maxLines = 1)
     }
 }
 
-/** The viewer's ⋮ / More (spec 9: the builder's): Info, Open with, Copy to folder, Move to folder. */
+/** The viewer's ⋮ / More: Info, Transition, Open with, Copy to folder, Move to folder. */
 @Composable
 private fun MoreMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
     onInfo: () -> Unit,
+    onTransition: () -> Unit,
     onOpenWith: () -> Unit,
     onCopy: () -> Unit,
     onMove: () -> Unit,
+    currentTransition: ViewerTransition,
 ) {
+    val transitionLabel = stringResource(currentTransition.labelRes())
     DropdownMenu(expanded, onDismissRequest = onDismiss, containerColor = GalleryColors.Surface2) {
         listOf(
-            Triple("Info", MENU_INFO_TAG, onInfo),
-            Triple("Open with", MENU_OPEN_WITH_TAG, onOpenWith),
-            Triple("Copy to folder", MENU_COPY_TAG, onCopy),
-            Triple("Move to folder", MENU_MOVE_TAG, onMove),
+            Triple(stringResource(R.string.action_info), MENU_INFO_TAG, onInfo),
+            Triple(
+                "${stringResource(R.string.viewer_transition)} · $transitionLabel",
+                "viewer-menu-transition",
+                onTransition,
+            ),
+            Triple(stringResource(R.string.action_open_with), MENU_OPEN_WITH_TAG, onOpenWith),
+            Triple(stringResource(R.string.action_copy_to_folder), MENU_COPY_TAG, onCopy),
+            Triple(stringResource(R.string.action_move_to_folder), MENU_MOVE_TAG, onMove),
         ).forEach { (label, tag, action) ->
             DropdownMenuItem(text = { Text(label) }, onClick = { onDismiss(); action() }, modifier = Modifier.testTag(tag))
+        }
+    }
+}
+
+@Composable
+private fun TransitionPickerDialog(
+    current: ViewerTransition,
+    onSelect: (ViewerTransition) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    dev.kanorin.gallery.ui.common.GalleryDialog(
+        title = stringResource(R.string.viewer_transition),
+        subline = null,
+        onDismiss = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ViewerTransition.entries.forEach { option ->
+                val selected = option == current
+                val label = stringResource(option.labelRes())
+                val desc = stringResource(option.descRes())
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (selected) GalleryColors.ChipOn else GalleryColors.Surface2,
+                            androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        )
+                        .clickable(role = Role.RadioButton) { onSelect(option) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            label,
+                            style = TextStyle(
+                                color = if (selected) GalleryColors.Accent else GalleryColors.Text,
+                                fontSize = 14.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            ),
+                        )
+                        Text(desc, style = TextStyle(color = GalleryColors.Muted, fontSize = 12.sp))
+                    }
+                    if (selected) {
+                        Text("✓", style = TextStyle(color = GalleryColors.Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                    }
+                }
+            }
         }
     }
 }

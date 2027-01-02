@@ -1,10 +1,15 @@
 package dev.kanorin.gallery.ui.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -37,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -46,10 +52,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.kanorin.gallery.BuildConfig
+import dev.kanorin.gallery.R
+import dev.kanorin.gallery.settings.AppLanguage
 import dev.kanorin.gallery.settings.DeleteChoice
 import dev.kanorin.gallery.settings.Settings
+import dev.kanorin.gallery.settings.ViewerTransition
 import dev.kanorin.gallery.ui.common.BigBarButton
 import dev.kanorin.gallery.ui.common.GalleryIcons
+import dev.kanorin.gallery.ui.common.descRes
+import dev.kanorin.gallery.ui.common.labelRes
 import dev.kanorin.gallery.ui.folder.INSIDE_COLUMN_RANGE
 import dev.kanorin.gallery.ui.folders.FOLDER_COLUMN_RANGE
 import dev.kanorin.gallery.ui.permission.PermissionCard
@@ -79,16 +90,20 @@ fun minusTag(stepper: String) = "$stepper-minus"
 fun valueTag(stepper: String) = "$stepper-value"
 
 private val TitleStyle = TextStyle(color = GalleryColors.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-private val SectionStyle = TextStyle(color = GalleryColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+private val SectionStyle = TextStyle(color = GalleryColors.Accent, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
 private val RowTitleStyle = TextStyle(color = GalleryColors.Text, fontSize = 15.sp)
 private val SubStyle = TextStyle(color = GalleryColors.Muted, fontSize = 12.sp)
 private val ChoiceStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium)
 private val ValueStyle = TextStyle(color = GalleryColors.Text, fontSize = 15.sp, textAlign = TextAlign.Center)
 private val ChoiceShape = RoundedCornerShape(16.dp)
+private val CardShape = RoundedCornerShape(16.dp)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(settings: Settings, onBack: () -> Unit, onPermissions: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val appLanguage by settings.appLanguage.collectAsState(Settings.DEFAULT_LANGUAGE)
+    val transition by settings.viewerTransition.collectAsState(Settings.DEFAULT_TRANSITION)
     val skip by settings.skipSeconds.collectAsState(Settings.DEFAULT_SKIP_SECONDS)
     val hold by settings.holdSpeed.collectAsState(Settings.DEFAULT_HOLD_SPEED)
     val choice by settings.rememberedDeleteChoice.collectAsState(null)
@@ -97,75 +112,124 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onPermissions: () -> 
     val gridInside by settings.gridInside.collectAsState(Settings.DEFAULT_GRID_INSIDE)
     val showHidden by settings.showHidden.collectAsState(Settings.DEFAULT_SHOW_HIDDEN)
 
-    SettingsFrame("Settings", onBack) {
-        Section("Video")
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Skip on double-tap", style = RowTitleStyle, modifier = Modifier.weight(1f))
-            Choices(Settings.SKIP_SECONDS_OPTIONS, skip, { "$it s" }, { skipTag(it) }) { scope.launch { settings.setSkipSeconds(it) } }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Hold speed", style = RowTitleStyle, modifier = Modifier.weight(1f))
-            Choices(Settings.HOLD_SPEED_OPTIONS, hold, ::speedLabel, { holdTag(it) }) { scope.launch { settings.setHoldSpeed(it) } }
-        }
-
-        Section("Delete")
-        val remembered = choice
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Delete asks every time", style = RowTitleStyle)
-                when (remembered) {
-                    DeleteChoice.BIN -> Text("Always moves to Recycle bin", style = SubStyle)
-                    DeleteChoice.PERMANENT -> Text("Always deletes permanently", style = SubStyle)
-                    null -> Unit
+    SettingsFrame(stringResource(R.string.settings_title), onBack) {
+        // Language switcher (instant in-app switching)
+        Section(stringResource(R.string.settings_language))
+        SettingsCard {
+            Text(stringResource(R.string.settings_language_desc), style = SubStyle, modifier = Modifier.padding(bottom = 10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppLanguage.entries.forEach { option ->
+                    ChoiceChip(
+                        label = stringResource(option.labelRes()),
+                        selected = appLanguage == option,
+                        tag = "settings-lang-${option.name}",
+                        onClick = { scope.launch { settings.setAppLanguage(option) } },
+                    )
                 }
             }
-            // On with no remembered choice has nothing to turn off; the dialog's tick-box sets one.
-            GallerySwitch(
-                checked = remembered == null, enabled = remembered != null, tag = DELETE_ASKS_TAG,
-            ) { if (it) scope.launch { settings.setRememberedDeleteChoice(null) } }
         }
 
-        Section("Grid")
-        Text("Default grid size", style = RowTitleStyle, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        // Photo viewer swipe transitions
+        Section(stringResource(R.string.settings_display))
+        SettingsCard {
+            Text(stringResource(R.string.settings_viewer_transition), style = RowTitleStyle)
+            Text(
+                stringResource(transition.descRes()),
+                style = SubStyle,
+                modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ViewerTransition.entries.forEach { option ->
+                    ChoiceChip(
+                        label = stringResource(option.labelRes()),
+                        selected = transition == option,
+                        tag = "settings-transition-${option.name}",
+                        onClick = { scope.launch { settings.setViewerTransition(option) } },
+                    )
+                }
+            }
+        }
+
+        Section(stringResource(R.string.settings_video))
+        SettingsCard {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_skip_double_tap), style = RowTitleStyle, modifier = Modifier.weight(1f))
+                Choices(
+                    Settings.SKIP_SECONDS_OPTIONS,
+                    skip,
+                    { stringResource(R.string.settings_seconds, it) },
+                    { skipTag(it) },
+                ) { scope.launch { settings.setSkipSeconds(it) } }
+            }
+            CardDivider()
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_hold_speed), style = RowTitleStyle, modifier = Modifier.weight(1f))
+                Choices(Settings.HOLD_SPEED_OPTIONS, hold, { speedLabel(it) }, { holdTag(it) }) { scope.launch { settings.setHoldSpeed(it) } }
+            }
+        }
+
+        Section(stringResource(R.string.settings_delete))
+        val remembered = choice
+        SettingsCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_delete_asks), style = RowTitleStyle)
+                    when (remembered) {
+                        DeleteChoice.BIN -> Text(stringResource(R.string.settings_delete_always_bin), style = SubStyle)
+                        DeleteChoice.PERMANENT -> Text(stringResource(R.string.settings_delete_always_perm), style = SubStyle)
+                        null -> Unit
+                    }
+                }
+                GallerySwitch(
+                    checked = remembered == null, enabled = remembered != null, tag = DELETE_ASKS_TAG,
+                ) { if (it) scope.launch { settings.setRememberedDeleteChoice(null) } }
+            }
+        }
+
+        Section(stringResource(R.string.settings_grid))
+        SettingsCard {
+            Text(stringResource(R.string.settings_default_grid_size), style = RowTitleStyle)
+            Text(
+                stringResource(R.string.settings_default_grid_desc),
+                style = SubStyle,
+                modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+            )
+            Stepper(stringResource(R.string.settings_grid_all), GRID_ALL_TAG, gridAll, Settings.GRID_ALL_RANGE) {
+                scope.launch { settings.setGridAll(it) }
+            }
+            Stepper(stringResource(R.string.settings_grid_folders), GRID_FOLDERS_TAG, gridFolders, FOLDER_COLUMN_RANGE) {
+                scope.launch { settings.setGridFolders(it) }
+            }
+            Stepper(stringResource(R.string.settings_grid_inside), GRID_INSIDE_TAG, gridInside, INSIDE_COLUMN_RANGE) {
+                scope.launch { settings.setGridInside(it) }
+            }
+        }
+
+        Section(stringResource(R.string.settings_folders))
+        SettingsCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_show_hidden), style = RowTitleStyle, modifier = Modifier.weight(1f))
+                GallerySwitch(checked = showHidden, enabled = true, tag = SHOW_HIDDEN_TAG) { scope.launch { settings.setShowHidden(it) } }
+            }
+        }
+
+        Section(stringResource(R.string.settings_permissions))
+        SettingsCard {
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onPermissions)
+                    .padding(vertical = 4.dp).testTag(PERMISSIONS_ROW_TAG),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.settings_permissions), style = RowTitleStyle, modifier = Modifier.weight(1f))
+                Text("›", style = RowTitleStyle.copy(color = GalleryColors.Muted, fontSize = 20.sp))
+            }
+        }
+
         Text(
-            "Folders with their own saved size keep it.", style = SubStyle,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
-        )
-        Stepper("All photos", GRID_ALL_TAG, gridAll, Settings.GRID_ALL_RANGE) { scope.launch { settings.setGridAll(it) } }
-        Stepper("Folders", GRID_FOLDERS_TAG, gridFolders, FOLDER_COLUMN_RANGE) { scope.launch { settings.setGridFolders(it) } }
-        Stepper("Inside a folder", GRID_INSIDE_TAG, gridInside, INSIDE_COLUMN_RANGE) { scope.launch { settings.setGridInside(it) } }
-
-        Section("Folders")
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Show hidden folders", style = RowTitleStyle, modifier = Modifier.weight(1f))
-            GallerySwitch(checked = showHidden, enabled = true, tag = SHOW_HIDDEN_TAG) { scope.launch { settings.setShowHidden(it) } }
-        }
-
-        Section("Permissions")
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onPermissions)
-                .padding(horizontal = 16.dp, vertical = 14.dp).testTag(PERMISSIONS_ROW_TAG),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Permissions", style = RowTitleStyle, modifier = Modifier.weight(1f))
-            Text("›", style = RowTitleStyle.copy(color = GalleryColors.Muted, fontSize = 20.sp))
-        }
-
-        Text(
-            "Gallery ${BuildConfig.VERSION_NAME}", style = SubStyle,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), textAlign = TextAlign.Center,
+            "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}",
+            style = SubStyle,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -183,20 +247,21 @@ fun PermissionsSettingsScreen(
     val openAllFiles = onOpenAllFiles ?: { launchAllFilesAccess(context) }
     val openManageMedia = onOpenManageMedia ?: { launchManageMedia(context) }
     var state by remember { mutableStateOf(read()) }
-    // The user comes back from the system page.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { state = read() }
-    // The Not-now flag only gates the first-run step; here the button is always offered.
-    SettingsFrame("Permissions", onBack) {
+    val allowed = stringResource(R.string.perm_allowed)
+    val notAllowed = stringResource(R.string.perm_not_allowed)
+    val openSettings = stringResource(R.string.perm_open_settings)
+    SettingsFrame(stringResource(R.string.settings_permissions), onBack) {
         Box(Modifier.padding(16.dp)) {
             PermissionCard(
-                text = "All files access: ${if (state.allFiles) "Allowed" else "Not allowed"}",
-                button = "Open settings", onClick = openAllFiles, buttonTag = ALL_FILES_BUTTON_TAG,
+                text = stringResource(R.string.perm_all_files_status, if (state.allFiles) allowed else notAllowed),
+                button = openSettings, onClick = openAllFiles, buttonTag = ALL_FILES_BUTTON_TAG,
             )
         }
         Box(Modifier.padding(horizontal = 16.dp)) {
             PermissionCard(
-                text = "Media management: ${if (state.manageMedia) "Allowed" else "Not allowed"}",
-                button = "Open settings", onClick = openManageMedia, buttonTag = MANAGE_MEDIA_BUTTON_TAG,
+                text = stringResource(R.string.perm_manage_media_status, if (state.manageMedia) allowed else notAllowed),
+                button = openSettings, onClick = openManageMedia, buttonTag = MANAGE_MEDIA_BUTTON_TAG,
             )
         }
     }
@@ -211,7 +276,7 @@ private fun SettingsFrame(title: String, onBack: () -> Unit, content: @Composabl
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
     ) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-            BigBarButton(GalleryIcons.Back, "Back", onBack, Modifier.testTag(SETTINGS_BACK_TAG))
+            BigBarButton(GalleryIcons.Back, stringResource(R.string.action_back), onBack, Modifier.testTag(SETTINGS_BACK_TAG))
             Text(title, style = TitleStyle, modifier = Modifier.padding(start = 6.dp))
         }
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) { content() }
@@ -220,24 +285,54 @@ private fun SettingsFrame(title: String, onBack: () -> Unit, content: @Composabl
 
 @Composable
 private fun Section(label: String) {
-    Text(label, style = SectionStyle, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
+    Text(label, style = SectionStyle, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp))
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .clip(CardShape)
+            .background(GalleryColors.Surface)
+            .border(1.dp, GalleryColors.RowDivider, CardShape)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) { content() }
+}
+
+@Composable
+private fun CardDivider() {
+    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(GalleryColors.RowDivider))
+}
+
+@Composable
+private fun ChoiceChip(label: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+    val bg by animateColorAsState(if (selected) GalleryColors.ChipOn else GalleryColors.Surface2, tween(180), label = "set-chip-bg")
+    val fg by animateColorAsState(if (selected) GalleryColors.Accent else GalleryColors.ChipText, tween(180), label = "set-chip-fg")
+    Box(
+        Modifier
+            .clip(ChoiceShape)
+            .background(bg)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 13.dp, vertical = 8.dp)
+            .testTag(tag),
+    ) {
+        Text(label, style = ChoiceStyle.copy(color = fg))
+    }
 }
 
 /** A segmented control: one chip per option, the current one lit. */
 @Composable
-private fun <T> Choices(options: List<T>, current: T, label: (T) -> String, tag: (T) -> String, onPick: (T) -> Unit) {
+private fun <T> Choices(options: List<T>, current: T, label: @Composable (T) -> String, tag: (T) -> String, onPick: (T) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { option ->
-            val on = option == current
-            Box(
-                Modifier.clip(ChoiceShape)
-                    .background(if (on) GalleryColors.ChipOn else GalleryColors.Surface2)
-                    .selectable(on, role = Role.RadioButton, onClick = { onPick(option) })
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                    .testTag(tag(option)),
-            ) {
-                Text(label(option), style = ChoiceStyle.copy(color = if (on) GalleryColors.Accent else GalleryColors.ChipText))
-            }
+            ChoiceChip(
+                label = label(option),
+                selected = option == current,
+                tag = tag(option),
+                onClick = { onPick(option) },
+            )
         }
     }
 }
@@ -258,7 +353,7 @@ private fun GallerySwitch(checked: Boolean, enabled: Boolean, tag: String, onCha
 @Composable
 private fun Stepper(label: String, tag: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = RowTitleStyle.copy(color = GalleryColors.ChipText), modifier = Modifier.weight(1f))
@@ -271,7 +366,7 @@ private fun Stepper(label: String, tag: String, value: Int, range: IntRange, onC
 @Composable
 private fun StepButton(glyph: String, enabled: Boolean, tag: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(GalleryColors.Surface2)
+        Modifier.size(38.dp).clip(CircleShape).background(GalleryColors.Surface2)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {

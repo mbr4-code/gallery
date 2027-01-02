@@ -272,11 +272,20 @@ internal fun PosterFrame(
                 .size(64.dp)
                 .clip(CircleShape)
                 .background(GalleryColors.BadgeScrim)
-                .clickable(role = Role.Button, onClickLabel = "Play", onClick = onPlay)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.viewer_play),
+                    onClick = onPlay,
+                )
                 .testTag(PLAY_TAG),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(GalleryIcons.Play, contentDescription = "Play", tint = GalleryColors.Text, modifier = Modifier.size(32.dp))
+            Icon(
+                GalleryIcons.Play,
+                contentDescription = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.viewer_play),
+                tint = GalleryColors.Text,
+                modifier = Modifier.size(32.dp),
+            )
         }
     }
 }
@@ -292,7 +301,11 @@ internal fun Missing(onTap: () -> Unit, onVertical: (Float) -> Unit) {
         Modifier.fillMaxSize().pointerInput(state) { viewerGestures(state, zoomable = false, scope, tap, vertical) },
         contentAlignment = Alignment.Center,
     ) {
-        Text("File no longer exists", style = MissingStyle, modifier = Modifier.testTag(MISSING_TAG))
+        Text(
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.viewer_missing),
+            style = MissingStyle,
+            modifier = Modifier.testTag(MISSING_TAG),
+        )
     }
 }
 

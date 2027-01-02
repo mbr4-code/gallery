@@ -81,15 +81,20 @@ class MainActivity : ComponentActivity() {
         refreshPermissions()
         val graph = (application as GalleryApp).graph
         setContent {
+            val appLanguage by graph.settings.appLanguage.collectAsStateWithLifecycle(
+                initialValue = dev.kanorin.gallery.settings.Settings.DEFAULT_LANGUAGE,
+            )
             GalleryTheme {
-                // Above every screen, so a toast or an op's progress line shows wherever the user is.
-                ToastHost(graph.toasts) {
-                    PermissionGate(
-                        state = permissions,
-                        settings = graph.settings,
-                        onGrantAllFiles = { launchAllFilesAccess(this@MainActivity) },
-                        onGrantManageMedia = { launchManageMedia(this@MainActivity) },
-                    ) { GalleryNavHost(pendingView = pendingView, onViewOpened = { pendingView = null }) }
+                dev.kanorin.gallery.ui.theme.ProvideAppLocale(appLanguage) {
+                    // Above every screen, so a toast or an op's progress line shows wherever the user is.
+                    ToastHost(graph.toasts) {
+                        PermissionGate(
+                            state = permissions,
+                            settings = graph.settings,
+                            onGrantAllFiles = { launchAllFilesAccess(this@MainActivity) },
+                            onGrantManageMedia = { launchManageMedia(this@MainActivity) },
+                        ) { GalleryNavHost(pendingView = pendingView, onViewOpened = { pendingView = null }) }
+                    }
                 }
             }
         }

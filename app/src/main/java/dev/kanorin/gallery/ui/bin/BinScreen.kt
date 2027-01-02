@@ -115,13 +115,20 @@ fun BinScreen(
         // One fixed row: the selecting bar takes the title's place, so the grid never moves.
         Row(Modifier.fillMaxWidth().height(BarHeight), verticalAlignment = Alignment.CenterVertically) {
             if (selection.active) {
-                BigBarButton(GalleryIcons.Close, "Close", viewModel::endSelection)
-                Text(String.format(Locale.ENGLISH, "%,d selected", selection.selected.size), style = TitleStyle, modifier = Modifier.padding(start = 6.dp))
+                BigBarButton(GalleryIcons.Close, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_close), viewModel::endSelection)
+                Text(
+                    androidx.compose.ui.res.stringResource(
+                        dev.kanorin.gallery.R.string.selected_count,
+                        String.format(Locale.ENGLISH, "%,d", selection.selected.size),
+                    ),
+                    style = TitleStyle,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
                 Spacer(Modifier.weight(1f))
-                BigBarButton(GalleryIcons.SelectAll, "Select all", viewModel::toggleAll)
+                BigBarButton(GalleryIcons.SelectAll, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_select_all), viewModel::toggleAll)
             } else {
-                BigBarButton(GalleryIcons.Back, "Back", onBack)
-                Text("Recycle bin", style = TitleStyle, modifier = Modifier.padding(start = 6.dp))
+                BigBarButton(GalleryIcons.Back, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_back), onBack)
+                Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_title), style = TitleStyle, modifier = Modifier.padding(start = 6.dp))
                 Spacer(Modifier.weight(1f))
                 EmptyMenu(enabled = !items.isNullOrEmpty()) { confirmEmpty = true }
             }
@@ -130,7 +137,7 @@ fun BinScreen(
             val list = items
             when {
                 list == null -> Unit
-                list.isEmpty() -> Text("Recycle bin is empty", style = EmptyStyle, modifier = Modifier.padding(16.dp))
+                list.isEmpty() -> Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_empty), style = EmptyStyle, modifier = Modifier.padding(16.dp))
                 else -> BinGrid(list, viewModel.clock(), selection, if (selection.active) ActionsHeight else 0.dp) { entry ->
                     onOpen(binViewerRoute(entry.binPath, entry.mimeType))
                 }
@@ -148,10 +155,20 @@ fun BinScreen(
 
     val count = selection.selected.size
     if (confirmDelete && count > 0) {
-        BinConfirm(DeleteText.forever(count), "Delete forever", onConfirm = { confirmDelete = false; viewModel.deleteSelected() }, onDismiss = { confirmDelete = false })
+        BinConfirm(
+            DeleteText.forever(count),
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_delete_forever),
+            onConfirm = { confirmDelete = false; viewModel.deleteSelected() },
+            onDismiss = { confirmDelete = false },
+        )
     }
     if (confirmEmpty) {
-        BinConfirm("Empty the Recycle bin?", "Empty bin", onConfirm = { confirmEmpty = false; viewModel.emptyBin() }, onDismiss = { confirmEmpty = false })
+        BinConfirm(
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_empty_confirm),
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_empty_action),
+            onConfirm = { confirmEmpty = false; viewModel.emptyBin() },
+            onDismiss = { confirmEmpty = false },
+        )
     }
 }
 
@@ -204,8 +221,20 @@ private fun BinGrid(items: List<BinEntity>, now: Long, selection: SelectionState
 @Composable
 internal fun BinActions(enabled: Boolean, onRestore: () -> Unit, onDelete: () -> Unit, modifier: Modifier) {
     Row(modifier.fillMaxWidth().height(ActionsHeight).background(GalleryColors.Surface)) {
-        Action("Restore", GalleryColors.Accent, enabled, onRestore, Modifier.weight(1f).testTag(BIN_RESTORE_TAG))
-        Action("Delete forever", GalleryColors.Danger, enabled, onDelete, Modifier.weight(1f).testTag(BIN_DELETE_TAG))
+        Action(
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_restore),
+            GalleryColors.Accent,
+            enabled,
+            onRestore,
+            Modifier.weight(1f).testTag(BIN_RESTORE_TAG),
+        )
+        Action(
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_delete_forever),
+            GalleryColors.Danger,
+            enabled,
+            onDelete,
+            Modifier.weight(1f).testTag(BIN_DELETE_TAG),
+        )
     }
 }
 
@@ -224,10 +253,12 @@ private fun EmptyMenu(enabled: Boolean, onEmpty: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     // The menu shares the button's Box, so it drops from the ⋮.
     Box(Modifier.padding(end = 6.dp)) {
-        BigBarButton(GalleryIcons.Dots, "More", onClick = { open = true })
+        BigBarButton(GalleryIcons.Dots, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_more), onClick = { open = true })
         DropdownMenu(open, onDismissRequest = { open = false }, containerColor = GalleryColors.Surface2) {
             DropdownMenuItem(
-                text = { Text("Empty bin") }, enabled = enabled, onClick = { open = false; onEmpty() },
+                text = { Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.bin_empty_action)) },
+                enabled = enabled,
+                onClick = { open = false; onEmpty() },
                 modifier = Modifier.testTag(EMPTY_BIN_TAG),
             )
         }

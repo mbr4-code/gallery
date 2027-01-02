@@ -25,10 +25,34 @@ fun FolderActionsMenu(
     onRename: () -> Unit,
 ) {
     DropdownMenu(expanded, onDismissRequest = onDismiss, containerColor = GalleryColors.Surface2) {
-        DropdownMenuItem(text = { Text(if (pinned) "Unpin" else "Pin") }, onClick = onTogglePin, modifier = Modifier.testTag(MENU_PIN_TAG))
-        DropdownMenuItem(text = { Text(if (hidden) "Unhide" else "Hide") }, onClick = onHide, modifier = Modifier.testTag(MENU_HIDE_TAG))
+        DropdownMenuItem(
+            text = {
+                androidx.compose.material3.Text(
+                    androidx.compose.ui.res.stringResource(
+                        if (pinned) dev.kanorin.gallery.R.string.folder_unpin else dev.kanorin.gallery.R.string.folder_pin,
+                    ),
+                )
+            },
+            onClick = onTogglePin,
+            modifier = Modifier.testTag(MENU_PIN_TAG),
+        )
+        DropdownMenuItem(
+            text = {
+                androidx.compose.material3.Text(
+                    androidx.compose.ui.res.stringResource(
+                        if (hidden) dev.kanorin.gallery.R.string.folder_unhide else dev.kanorin.gallery.R.string.folder_hide,
+                    ),
+                )
+            },
+            onClick = onHide,
+            modifier = Modifier.testTag(MENU_HIDE_TAG),
+        )
         if (canRename) {
-            DropdownMenuItem(text = { Text("Rename") }, onClick = onRename, modifier = Modifier.testTag(MENU_RENAME_TAG))
+            DropdownMenuItem(
+                text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.folder_rename)) },
+                onClick = onRename,
+                modifier = Modifier.testTag(MENU_RENAME_TAG),
+            )
         }
     }
 }

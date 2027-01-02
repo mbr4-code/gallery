@@ -64,24 +64,33 @@ fun SelectionBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        BarButton(GalleryIcons.Close, "Close", onClose)
+        BarButton(GalleryIcons.Close, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_close), onClose)
         Column(Modifier.weight(1f)) {
-            Text(String.format(Locale.ENGLISH, "%,d selected", count), style = CountStyle, maxLines = 1)
+            Text(
+                androidx.compose.ui.res.stringResource(
+                    dev.kanorin.gallery.R.string.selected_count,
+                    String.format(Locale.ENGLISH, "%,d", count),
+                ),
+                style = CountStyle,
+                maxLines = 1,
+            )
             Text(Formatter.formatShortFileSize(context, totalBytes), style = SizeStyle, maxLines = 1)
         }
-        BarButton(GalleryIcons.SelectAll, "Select all", onSelectAll)
-        BarButton(GalleryIcons.Share, "Share", onShare)
-        BarButton(GalleryIcons.Trash, "Delete", onDelete)
+        BarButton(GalleryIcons.SelectAll, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_select_all), onSelectAll)
+        BarButton(GalleryIcons.Share, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_share), onShare)
+        BarButton(GalleryIcons.Trash, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_delete), onDelete)
         // The menu shares the button's Box, so it drops from the ⋮.
         Box {
-            BarButton(GalleryIcons.Dots, "More", onClick = { menu = true })
+            BarButton(GalleryIcons.Dots, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_more), onClick = { menu = true })
             DropdownMenu(menu, onDismissRequest = { menu = false }, containerColor = GalleryColors.Surface2) {
                 DropdownMenuItem(
-                    text = { Text("Move to folder") }, onClick = { menu = false; onMoveToFolder() },
+                    text = { Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_move_to_folder)) },
+                    onClick = { menu = false; onMoveToFolder() },
                     modifier = Modifier.testTag(MOVE_TO_FOLDER_TAG),
                 )
                 DropdownMenuItem(
-                    text = { Text("Copy to folder") }, onClick = { menu = false; onCopyToFolder() },
+                    text = { Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_copy_to_folder)) },
+                    onClick = { menu = false; onCopyToFolder() },
                     modifier = Modifier.testTag(COPY_TO_FOLDER_TAG),
                 )
             }

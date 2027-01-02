@@ -69,7 +69,7 @@ class ViewerViewModel(
     val args: ViewerArgs,
     private val dao: MediaDao,
     private val pathDao: PathDao,
-    settings: Settings,
+    private val settings: Settings,
     private val saved: SavedStateHandle,
     ops: FileOps,
     private val bin: RecycleBin,
@@ -84,6 +84,12 @@ class ViewerViewModel(
     private val zoneId: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
     private val opScope: CoroutineScope = opScope ?: viewModelScope
+
+    val viewerTransition: Flow<dev.kanorin.gallery.settings.ViewerTransition> = settings.viewerTransition
+
+    fun setViewerTransition(transition: dev.kanorin.gallery.settings.ViewerTransition) {
+        viewModelScope.launch { settings.setViewerTransition(transition) }
+    }
 
     private val browsing = MutableStateFlow<Browse?>(null)
 

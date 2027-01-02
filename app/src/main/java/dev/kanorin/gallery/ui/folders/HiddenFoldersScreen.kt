@@ -64,12 +64,12 @@ internal fun HiddenFoldersContent(hidden: List<FolderCard>?, onBack: () -> Unit,
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
     ) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-            BigBarButton(GalleryIcons.Back, "Back", onBack)
-            Text("Hidden folders", style = TitleStyle, modifier = Modifier.padding(start = 6.dp))
+            BigBarButton(GalleryIcons.Back, androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.action_back), onBack)
+            Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.hidden_folders_title), style = TitleStyle, modifier = Modifier.padding(start = 6.dp))
         }
         when {
             hidden == null -> Unit
-            hidden.isEmpty() -> Text("No hidden folders", style = PathStyle, modifier = Modifier.padding(16.dp))
+            hidden.isEmpty() -> Text(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.hidden_folders_empty), style = PathStyle, modifier = Modifier.padding(16.dp))
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(hidden, key = { it.path }) { card -> HiddenRow(card) { onUnhide(card) } }
             }
@@ -90,7 +90,7 @@ private fun HiddenRow(card: FolderCard, onUnhide: () -> Unit) {
             Text(card.path, style = PathStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(
-            "Unhide", style = ActionStyle,
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.folder_unhide), style = ActionStyle,
             modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onUnhide)
                 .padding(horizontal = 12.dp, vertical = 10.dp).testTag(unhideTag(card.path)),
         )

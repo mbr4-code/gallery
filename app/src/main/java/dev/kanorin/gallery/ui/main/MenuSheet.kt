@@ -54,6 +54,8 @@ import dev.kanorin.gallery.logic.ShowChip
 import dev.kanorin.gallery.logic.SortField
 import dev.kanorin.gallery.logic.SortText
 import dev.kanorin.gallery.ui.common.GalleryIcons
+import dev.kanorin.gallery.ui.common.orderRes
+import dev.kanorin.gallery.ui.common.titleRes
 import dev.kanorin.gallery.ui.theme.GalleryColors
 
 fun sortTag(field: SortField) = "sheet-sort-${field.name}"
@@ -64,12 +66,13 @@ const val BIN_ROW_TAG = "sheet-row-bin"
 const val HIDDEN_ROW_TAG = "sheet-row-hidden"
 const val SETTINGS_ROW_TAG = "sheet-row-settings"
 
-private val HeadingStyle = TextStyle(color = GalleryColors.Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
+private val HeadingStyle = TextStyle(color = GalleryColors.Muted, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
 private val OptionStyle = TextStyle(color = GalleryColors.Text, fontSize = 14.sp)
 private val SideStyle = TextStyle(color = GalleryColors.Muted, fontSize = 12.sp)
-private val ChipStyle = TextStyle(fontSize = 12.sp)
-private val SegStyle = TextStyle(fontSize = 13.sp)
-private val SheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
+private val ChipStyle = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+private val SegStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium)
+private val SheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+private val CardShape = RoundedCornerShape(16.dp)
 private val SortFields = listOf(SortField.DATE_TAKEN, SortField.DATE_MODIFIED, SortField.NAME, SortField.SIZE, SortField.DURATION)
 private val GroupLabels = listOf(
     GroupBy.DAY to R.string.group_day,
@@ -85,7 +88,7 @@ private val ChipLabels = listOf(
     ShowChip.FAVOURITES to R.string.chip_favourites,
 )
 
-/** The sheet behind the pill's menu button (spec 5.4). A count that is null has not been answered yet. */
+/** The sheet behind the pill's menu button (spec 5.4), fully localized with grouped card styling. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MenuSheet(
@@ -106,56 +109,73 @@ fun MenuSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = SheetShape,
         containerColor = GalleryColors.Surface,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        scrimColor = Color.Black.copy(alpha = 0.65f),
         dragHandle = {
-            Box(Modifier.padding(vertical = 10.dp).size(width = 38.dp, height = 4.dp).clip(CircleShape).background(GalleryColors.SheetGrab))
+            Box(Modifier.padding(vertical = 10.dp).size(width = 40.dp, height = 4.dp).clip(CircleShape).background(GalleryColors.SheetGrab))
         },
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 18.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 22.dp)) {
             Heading(stringResource(R.string.menu_sort_by), first = true)
-            SortFields.forEach { field ->
-                val on = filter.sort == field
-                Row(
-                    Modifier.fillMaxWidth().selectable(on, role = Role.RadioButton, onClick = { onSort(field) }).padding(vertical = 7.dp)
-                        .testTag(sortTag(field)),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    RadioDot(on)
-                    Text(SortText.title(field), style = OptionStyle)
-                    Spacer(Modifier.weight(1f))
-                    // Every row keeps the order's room (unchosen: invisible), so picking another sort moves nothing.
-                    Text(
-                        SortText.order(field, if (on) filter.descending else SortText.defaultDescending(field)), style = SideStyle,
-                        modifier = if (on) {
-                            Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onFlipOrder)
-                                .padding(horizontal = 6.dp, vertical = 4.dp).testTag(SORT_ORDER_TAG)
-                        } else {
-                            Modifier.alpha(0f).clearAndSetSemantics {}.padding(horizontal = 6.dp, vertical = 4.dp)
-                        },
-                    )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(CardShape)
+                    .background(GalleryColors.Surface2.copy(alpha = 0.6f))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                SortFields.forEach { field ->
+                    val on = filter.sort == field
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .selectable(on, role = Role.RadioButton, onClick = { onSort(field) })
+                            .padding(horizontal = 4.dp, vertical = 8.dp)
+                            .testTag(sortTag(field)),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        RadioDot(on)
+                        Text(stringResource(field.titleRes()), style = OptionStyle)
+                        Spacer(Modifier.weight(1f))
+                        val orderText = stringResource(
+                            field.orderRes(if (on) filter.descending else SortText.defaultDescending(field)),
+                        )
+                        Text(
+                            orderText,
+                            style = SideStyle.copy(color = if (on) GalleryColors.Accent else GalleryColors.Muted),
+                            modifier = if (on) {
+                                Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onFlipOrder)
+                                    .background(GalleryColors.ChipOn.copy(alpha = 0.5f))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp).testTag(SORT_ORDER_TAG)
+                            } else {
+                                Modifier.alpha(0f).clearAndSetSemantics {}.padding(horizontal = 8.dp, vertical = 4.dp)
+                            },
+                        )
+                    }
                 }
             }
+
             Heading(stringResource(R.string.menu_show))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 ChipLabels.forEach { (chip, labelRes) ->
                     ShowChipView(stringResource(labelRes), filter.isOn(chip), chipTag(chip), enabled = !filter.isLastKindOn(chip)) { onChip(chip, it) }
                 }
             }
+
             Heading(stringResource(R.string.menu_group_by))
-            // A name, size or length sort has no date groups: None shows as chosen and the rest can't be picked.
             val groupable = filter.sort == SortField.DATE_TAKEN || filter.sort == SortField.DATE_MODIFIED
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(GalleryColors.Surface2).padding(3.dp)) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(GalleryColors.Surface2).padding(4.dp)) {
                 GroupLabels.forEach { (by, labelRes) ->
                     val on = filter.effectiveGroupBy == by
                     val bg by animateColorAsState(if (on) GalleryColors.Surface3 else Color.Transparent, tween(180), label = "group-bg")
                     val textColor by animateColorAsState(if (on) GalleryColors.Text else GalleryColors.Muted, tween(180), label = "group-fg")
                     Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+                        Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
                             .background(bg)
                             .alpha(if (groupable) 1f else 0.4f)
                             .selectable(on, enabled = groupable, role = Role.RadioButton, onClick = { onGroup(by) })
-                            .padding(vertical = 7.dp)
+                            .padding(vertical = 8.dp)
                             .testTag(groupTag(by)),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -163,21 +183,49 @@ fun MenuSheet(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+
+            Spacer(Modifier.height(14.dp))
             val itemWord = stringResource(if (binCount == 1) R.string.item_singular else R.string.item_plural)
-            MenuRow(GalleryIcons.Trash, stringResource(R.string.menu_recycle_bin), binCount?.let { "$it $itemWord ›" } ?: "›", BIN_ROW_TAG, onBin)
-            MenuRow(GalleryIcons.EyeOff, stringResource(R.string.menu_hidden_folders), hiddenCount?.let { "$it ›" } ?: "›", HIDDEN_ROW_TAG, onHiddenFolders)
-            MenuRow(GalleryIcons.Gear, stringResource(R.string.menu_settings), "›", SETTINGS_ROW_TAG, onSettings)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(CardShape)
+                    .background(GalleryColors.Surface2.copy(alpha = 0.7f)),
+            ) {
+                MenuRow(
+                    GalleryIcons.Trash,
+                    stringResource(R.string.menu_recycle_bin),
+                    binCount?.let { "$it $itemWord" } ?: "",
+                    BIN_ROW_TAG,
+                    showDivider = false,
+                    onClick = onBin,
+                )
+                MenuRow(
+                    GalleryIcons.EyeOff,
+                    stringResource(R.string.menu_hidden_folders),
+                    hiddenCount?.toString() ?: "",
+                    HIDDEN_ROW_TAG,
+                    showDivider = true,
+                    onClick = onHiddenFolders,
+                )
+                MenuRow(
+                    GalleryIcons.Gear,
+                    stringResource(R.string.menu_settings),
+                    "",
+                    SETTINGS_ROW_TAG,
+                    showDivider = true,
+                    onClick = onSettings,
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun Heading(text: String, first: Boolean = false) {
-    Text(text.uppercase(), style = HeadingStyle, modifier = Modifier.padding(top = if (first) 4.dp else 12.dp, bottom = 8.dp))
+    Text(text, style = HeadingStyle, modifier = Modifier.padding(top = if (first) 4.dp else 16.dp, bottom = 8.dp, start = 4.dp))
 }
 
-// Accent ring with an animated accent dot inside; off is a bare grey ring (mockup .radio).
 @Composable
 private fun RadioDot(on: Boolean) {
     val border by animateColorAsState(if (on) GalleryColors.Accent else GalleryColors.CheckboxBorder, tween(180), label = "radio-border")
@@ -199,12 +247,11 @@ private fun ShowChipView(label: String, on: Boolean, tag: String, enabled: Boole
             .background(bg)
             .alpha(if (enabled) 1f else 0.4f)
             .toggleable(on, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
-            .padding(horizontal = 11.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 7.dp)
             .testTag(tag),
     ) {
         val style = ChipStyle.copy(color = fg)
         Row {
-            // The tick's room is always there (off: invisible), so a chip keeps its size; the on state is read, not the tick.
             Text("✓ ", style = style, modifier = Modifier.alpha(if (on) 1f else 0f).clearAndSetSemantics {})
             Text(label, style = style)
         }
@@ -212,15 +259,25 @@ private fun ShowChipView(label: String, on: Boolean, tag: String, enabled: Boole
 }
 
 @Composable
-private fun MenuRow(icon: ImageVector, label: String, side: String, tag: String, onClick: () -> Unit) {
+private fun MenuRow(
+    icon: ImageVector,
+    label: String,
+    side: String,
+    tag: String,
+    showDivider: Boolean,
+    onClick: () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).testTag(tag)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(GalleryColors.RowDivider))
-        Row(Modifier.padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = GalleryColors.Text, modifier = Modifier.size(22.dp))
+        if (showDivider) Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(GalleryColors.RowDivider))
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = GalleryColors.Text, modifier = Modifier.size(21.dp))
             Spacer(Modifier.width(12.dp))
             Text(label, style = OptionStyle)
             Spacer(Modifier.weight(1f))
-            Text(side, style = SideStyle)
+            if (side.isNotEmpty()) {
+                Text(side, style = SideStyle, modifier = Modifier.padding(end = 6.dp))
+            }
+            Text("›", style = SideStyle.copy(fontSize = 18.sp))
         }
     }
 }

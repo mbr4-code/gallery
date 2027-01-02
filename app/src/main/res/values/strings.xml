@@ -2,6 +2,25 @@
 <resources>
     <string name="app_name">Gallery</string>
 
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_more">More</string>
+    <string name="action_more_options">More options</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_share">Share</string>
+    <string name="action_favourite">Favourite</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_info">Info</string>
+    <string name="action_open_with">Open with</string>
+    <string name="action_copy_to_folder">Copy to folder</string>
+    <string name="action_move_to_folder">Move to folder</string>
+    <string name="action_clear">Clear</string>
+    <string name="selected_count">%1$s selected</string>
+    <string name="item_singular">item</string>
+    <string name="item_plural">items</string>
+
     <!-- Search pill -->
     <string name="search_photos">Search photos</string>
     <string name="search_folders">Search folders</string>
@@ -17,26 +36,112 @@
     <string name="menu_sort_by">Sort by</string>
     <string name="menu_show">Show</string>
     <string name="menu_group_by">Group by</string>
-    <string name="menu_view">View</string>
-    <string name="menu_columns">Columns</string>
-    <string name="menu_style_classic">Classic</string>
-    <string name="menu_style_rounded">Rounded</string>
-    <string name="menu_style_airy">Airy</string>
+    <string name="menu_recycle_bin">Recycle bin</string>
+    <string name="menu_hidden_folders">Hidden folders</string>
+    <string name="menu_settings">Settings</string>
 
+    <!-- Sort fields & orders -->
+    <string name="sort_date_taken">Date taken</string>
+    <string name="sort_date_modified">Date modified</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_duration">Length</string>
+    <string name="sort_newest_first">newest first ↓</string>
+    <string name="sort_oldest_first">oldest first ↑</string>
+    <string name="sort_z_to_a">Z to A ↑</string>
+    <string name="sort_a_to_z">A to Z ↓</string>
+    <string name="sort_largest_first">largest first ↓</string>
+    <string name="sort_smallest_first">smallest first ↑</string>
+    <string name="sort_longest_first">longest first ↓</string>
+    <string name="sort_shortest_first">shortest first ↑</string>
+
+    <!-- Group by -->
     <string name="group_day">Day</string>
     <string name="group_month">Month</string>
     <string name="group_year">Year</string>
     <string name="group_none">None</string>
 
+    <!-- Filter chips -->
     <string name="chip_photos">Photos</string>
     <string name="chip_videos">Videos</string>
     <string name="chip_gifs">GIFs</string>
     <string name="chip_screenshots">Screenshots</string>
     <string name="chip_favourites">Favourites</string>
 
-    <string name="menu_recycle_bin">Recycle bin</string>
-    <string name="menu_hidden_folders">Hidden folders</string>
-    <string name="menu_settings">Settings</string>
-    <string name="item_singular">item</string>
-    <string name="item_plural">items</string>
+    <!-- Folders -->
+    <string name="folders_pinned">Pinned</string>
+    <string name="folders_all_count">All folders · %1$d</string>
+    <string name="folders_empty">Empty</string>
+    <string name="folders_new">New folder</string>
+    <string name="folder_pin">Pin</string>
+    <string name="folder_unpin">Unpin</string>
+    <string name="folder_hide">Hide</string>
+    <string name="folder_unhide">Unhide</string>
+    <string name="folder_rename">Rename</string>
+    <string name="hidden_folders_title">Hidden folders</string>
+    <string name="hidden_folders_empty">No hidden folders</string>
+
+    <!-- Recycle bin -->
+    <string name="bin_title">Recycle bin</string>
+    <string name="bin_empty">Recycle bin is empty</string>
+    <string name="bin_empty_action">Empty bin</string>
+    <string name="bin_empty_confirm">Empty the Recycle bin?</string>
+    <string name="bin_delete_forever">Delete forever</string>
+    <string name="bin_restore">Restore</string>
+
+    <!-- Viewer & transitions -->
+    <string name="viewer_missing">File no longer exists</string>
+    <string name="viewer_play">Play</string>
+    <string name="viewer_transition">Swipe transition</string>
+    <string name="transition_slide">Slide</string>
+    <string name="transition_fade">Fade</string>
+    <string name="transition_depth">Depth</string>
+    <string name="transition_cube">Cube 3D</string>
+    <string name="transition_parallax">Parallax</string>
+    <string name="transition_stack">Stack</string>
+    <string name="transition_slide_desc">Smooth horizontal slide between photos</string>
+    <string name="transition_fade_desc">Gentle crossfade with subtle zoom</string>
+    <string name="transition_depth_desc">Outgoing photo recedes as the next glides in</string>
+    <string name="transition_cube_desc">3D perspective cube rotation</string>
+    <string name="transition_parallax_desc">Cinematic parallax depth shift</string>
+    <string name="transition_stack_desc">Layered card-stack peel effect</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_desc">Applies immediately across the whole app</string>
+    <string name="lang_system">System</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">English</string>
+    <string name="settings_display">Display &amp; transitions</string>
+    <string name="settings_viewer_transition">Photo swipe transition</string>
+    <string name="settings_video">Video</string>
+    <string name="settings_skip_double_tap">Skip on double-tap</string>
+    <string name="settings_hold_speed">Hold speed</string>
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_delete">Delete</string>
+    <string name="settings_delete_asks">Delete asks every time</string>
+    <string name="settings_delete_always_bin">Always moves to Recycle bin</string>
+    <string name="settings_delete_always_perm">Always deletes permanently</string>
+    <string name="settings_grid">Grid</string>
+    <string name="settings_default_grid_size">Default grid size</string>
+    <string name="settings_default_grid_desc">Folders with their own saved size keep it.</string>
+    <string name="settings_grid_all">All photos</string>
+    <string name="settings_grid_folders">Folders</string>
+    <string name="settings_grid_inside">Inside a folder</string>
+    <string name="settings_folders">Folders</string>
+    <string name="settings_show_hidden">Show hidden folders</string>
+    <string name="settings_permissions">Permissions</string>
+
+    <!-- Permissions -->
+    <string name="perm_all_files_prompt">Gallery needs access to all files so it can show every photo and video on your phone.</string>
+    <string name="perm_all_files_button">Allow all files access</string>
+    <string name="perm_manage_media_prompt">Allow media management so deleting and moving doesn\'t ask every time.</string>
+    <string name="perm_manage_media_button">Allow media management</string>
+    <string name="perm_not_now">Not now</string>
+    <string name="perm_open_settings">Open settings</string>
+    <string name="perm_all_files_status">All files access: %1$s</string>
+    <string name="perm_manage_media_status">Media management: %1$s</string>
+    <string name="perm_allowed">Allowed</string>
+    <string name="perm_not_allowed">Not allowed</string>
 </resources>

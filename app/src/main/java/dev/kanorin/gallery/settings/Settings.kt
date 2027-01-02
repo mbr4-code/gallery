@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.map
 /** What a remembered "delete" tap does without asking again. */
 enum class DeleteChoice { BIN, PERMANENT }
 
+/** In-app language override; SYSTEM follows the device locale. */
+enum class AppLanguage { SYSTEM, AR, EN }
+
+/** Swipe transition effect used by the photo viewer's HorizontalPager. */
+enum class ViewerTransition { SLIDE, FADE, DEPTH, CUBE, PARALLAX, STACK }
+
 /** App settings in DataStore Preferences. Defaults live here and nowhere else. */
 class Settings(private val dataStore: DataStore<Preferences>) {
 
@@ -25,6 +31,12 @@ class Settings(private val dataStore: DataStore<Preferences>) {
     val gridFolders: Flow<Int> = dataStore.data.map { it[GRID_FOLDERS] ?: DEFAULT_GRID_FOLDERS }
     val gridInside: Flow<Int> = dataStore.data.map { it[GRID_INSIDE] ?: DEFAULT_GRID_INSIDE }
     val showHidden: Flow<Boolean> = dataStore.data.map { it[SHOW_HIDDEN] ?: DEFAULT_SHOW_HIDDEN }
+    val appLanguage: Flow<AppLanguage> = dataStore.data.map { prefs ->
+        prefs[APP_LANGUAGE]?.let { name -> AppLanguage.entries.firstOrNull { it.name == name } } ?: DEFAULT_LANGUAGE
+    }
+    val viewerTransition: Flow<ViewerTransition> = dataStore.data.map { prefs ->
+        prefs[VIEWER_TRANSITION]?.let { name -> ViewerTransition.entries.firstOrNull { it.name == name } } ?: DEFAULT_TRANSITION
+    }
 
     /** True once the user taps "Not now" on the optional media-management step. */
     val manageMediaPromptDismissed: Flow<Boolean> =
@@ -61,6 +73,8 @@ class Settings(private val dataStore: DataStore<Preferences>) {
     }
 
     suspend fun setShowHidden(value: Boolean) { dataStore.edit { it[SHOW_HIDDEN] = value } }
+    suspend fun setAppLanguage(value: AppLanguage) { dataStore.edit { it[APP_LANGUAGE] = value.name } }
+    suspend fun setViewerTransition(value: ViewerTransition) { dataStore.edit { it[VIEWER_TRANSITION] = value.name } }
     suspend fun setManageMediaPromptDismissed(value: Boolean) {
         dataStore.edit { it[MANAGE_MEDIA_DISMISSED] = value }
     }
@@ -73,6 +87,8 @@ class Settings(private val dataStore: DataStore<Preferences>) {
         const val DEFAULT_GRID_INSIDE = 3
         const val DEFAULT_SHOW_HIDDEN = false
         const val DEFAULT_MANAGE_MEDIA_DISMISSED = false
+        val DEFAULT_LANGUAGE = AppLanguage.SYSTEM
+        val DEFAULT_TRANSITION = ViewerTransition.DEPTH
 
         val SKIP_SECONDS_OPTIONS = listOf(5, 10)
         val HOLD_SPEED_OPTIONS = listOf(1.5f, 2f, 3f)
@@ -88,6 +104,8 @@ class Settings(private val dataStore: DataStore<Preferences>) {
         private val GRID_FOLDERS = intPreferencesKey("grid_folders")
         private val GRID_INSIDE = intPreferencesKey("grid_inside")
         private val SHOW_HIDDEN = booleanPreferencesKey("show_hidden")
+        private val APP_LANGUAGE = stringPreferencesKey("app_language")
+        private val VIEWER_TRANSITION = stringPreferencesKey("viewer_transition")
         private val MANAGE_MEDIA_DISMISSED = booleanPreferencesKey("manage_media_prompt_dismissed")
     }
 }

@@ -1,12 +1,14 @@
 package dev.kanorin.gallery.ui.common
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,13 +53,17 @@ enum class MainMode { ALL, FOLDERS }
 
 const val PILL_MENU_TAG = "pill-menu"
 
-private val Gap = 6.dp
-private val ModeStartMargin = 6.dp
-private val QueryStyle = TextStyle(color = GalleryColors.Text, fontSize = 14.sp)
+private val PillShape = RoundedCornerShape(24.dp)
+private val QueryStyle = TextStyle(color = GalleryColors.Text, fontSize = 14.sp, textDirection = TextDirection.Content)
 private val PlaceholderStyle = QueryStyle.copy(color = GalleryColors.Muted)
 private val ModeStyle = TextStyle(color = GalleryColors.Text, fontSize = 12.sp)
 
-/** `[ search | mode | ⋮ ]` (spec 5.1). The query box takes the slack, so ⋮ never moves when the mode label changes. */
+/**
+ * Clean floating search pill: `[ 🔍 search input (✕) | mode | ⋮ ]`.
+ * Keeps the outer chrome consistently structured so the 3-dots menu stays firmly on the right
+ * and the search icon on the left in both Arabic and English, while text input flows naturally
+ * by content direction (`TextDirection.Content`).
+ */
 @Composable
 fun SearchPill(
     mode: MainMode,
@@ -65,27 +73,23 @@ fun SearchPill(
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Keep the outer pill chrome LTR so the 3-dots menu stays on the right side even in Arabic,
-    // while QueryField preserves the device's layout direction for natural RTL typing.
-    val originalDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier
                 .fillMaxWidth()
-                .height(46.dp)
-                .clip(RoundedCornerShape(23.dp))
+                .height(48.dp)
+                .clip(PillShape)
                 .background(GalleryColors.Surface2)
-                .padding(start = 15.dp, end = 5.dp),
+                .border(1.dp, GalleryColors.PillDivider.copy(alpha = 0.4f), PillShape)
+                .padding(start = 14.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CompositionLocalProvider(LocalLayoutDirection provides originalDirection) {
-                QueryField(mode, query, onQuery, Modifier.weight(1f))
-            }
-            Spacer(Modifier.width(Gap))
-            Box(Modifier.size(width = 1.dp, height = 22.dp).background(GalleryColors.PillDivider))
-            Spacer(Modifier.width(Gap + ModeStartMargin))
+            QueryField(mode, query, onQuery, Modifier.weight(1f))
+            Spacer(Modifier.width(6.dp))
+            Box(Modifier.size(width = 1.dp, height = 22.dp).background(GalleryColors.PillDivider.copy(alpha = 0.7f)))
+            Spacer(Modifier.width(8.dp))
             ModeButton(mode, onToggleMode)
-            // Gap 6 dp minus the mode button's -6 dp end margin: it sits flush against ⋮.
+            Spacer(Modifier.width(2.dp))
             Box(
                 Modifier
                     .size(36.dp)
@@ -110,8 +114,8 @@ private fun QueryField(mode: MainMode, query: String, onQuery: (String) -> Unit,
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(GalleryIcons.Search, contentDescription = null, tint = GalleryColors.Muted, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(9.dp))
+        Icon(GalleryIcons.Search, contentDescription = null, tint = GalleryColors.Muted, modifier = Modifier.size(19.dp))
+        Spacer(Modifier.width(10.dp))
         BasicTextField(
             value = query,
             onValueChange = onQuery,
@@ -119,7 +123,6 @@ private fun QueryField(mode: MainMode, query: String, onQuery: (String) -> Unit,
             textStyle = QueryStyle,
             cursorBrush = SolidColor(GalleryColors.Accent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            // The search is live while typing, so the keyboard's search key just gets it out of the way.
             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focus.clearFocus(force = true) }),
             modifier = Modifier.weight(1f),
             decorationBox = { field ->
@@ -129,12 +132,33 @@ private fun QueryField(mode: MainMode, query: String, onQuery: (String) -> Unit,
                             stringResource(if (mode == MainMode.ALL) R.string.search_photos else R.string.search_folders),
                             style = PlaceholderStyle,
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     field()
                 }
             },
         )
+        AnimatedVisibility(
+            visible = query.isNotEmpty(),
+            enter = fadeIn() + scaleIn(initialScale = 0.7f),
+            exit = fadeOut() + scaleOut(targetScale = 0.7f),
+        ) {
+            Box(
+                Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = { onQuery("") }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    GalleryIcons.Close,
+                    contentDescription = stringResource(R.string.action_clear),
+                    tint = GalleryColors.Muted,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
     }
 }
 
@@ -142,9 +166,9 @@ private fun QueryField(mode: MainMode, query: String, onQuery: (String) -> Unit,
 private fun ModeButton(mode: MainMode, onToggleMode: () -> Unit) {
     Row(
         Modifier
-            .height(36.dp)
+            .height(34.dp)
             .defaultMinSize(minWidth = 36.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(17.dp))
             .background(GalleryColors.Surface3)
             .clickable(role = Role.Button, onClick = onToggleMode)
             .padding(horizontal = 11.dp),
@@ -164,7 +188,7 @@ private fun ModeButton(mode: MainMode, onToggleMode: () -> Unit) {
                     if (target == MainMode.ALL) GalleryIcons.Grid else GalleryIcons.Folder,
                     contentDescription = null,
                     tint = GalleryColors.Text,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(17.dp),
                 )
                 Text(
                     stringResource(if (target == MainMode.ALL) R.string.mode_all else R.string.mode_folders),

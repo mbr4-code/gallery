@@ -38,16 +38,16 @@ fun PermissionScreen(
     ) {
         if (!state.allFiles) {
             PermissionCard(
-                text = "Gallery needs access to all files so it can show every photo and video on your phone.",
-                button = "Allow all files access",
+                text = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.perm_all_files_prompt),
+                button = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.perm_all_files_button),
                 onClick = onGrantAllFiles,
             )
         } else if (!state.manageMedia) {
             PermissionCard(
-                text = "Allow media management so deleting and moving doesn't ask every time.",
-                button = "Allow media management",
+                text = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.perm_manage_media_prompt),
+                button = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.perm_manage_media_button),
                 onClick = onGrantManageMedia,
-                secondary = "Not now",
+                secondary = androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.perm_not_now),
                 onSecondary = onSkipManageMedia,
             )
         }

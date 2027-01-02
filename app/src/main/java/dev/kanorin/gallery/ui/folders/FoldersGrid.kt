@@ -140,13 +140,15 @@ fun FoldersGrid(
                 },
         ) {
             if (arranged.pinned.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }, contentType = SECTION) { SectionHead("Pinned") }
+                item(span = { GridItemSpan(maxLineSpan) }, contentType = SECTION) {
+                    SectionHead(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.folders_pinned))
+                }
                 items(arranged.pinned, key = { it.path }, contentType = { CARD }) { card ->
                     FolderTile(card, model.covers, coverPx, canRename, actions, onOpen, onTogglePin, onHide, onRename)
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }, contentType = SECTION) {
-                SectionHead("All folders · ${arranged.others.size}")
+                SectionHead(androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.folders_all_count, arranged.others.size))
             }
             items(arranged.others, key = { it.path }, contentType = { CARD }) { card ->
                 FolderTile(card, model.covers, coverPx, canRename, actions, onOpen, onTogglePin, onHide, onRename)
@@ -203,7 +205,7 @@ private fun FolderTile(
             }
             Text(card.name, style = NameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             Text(
-                if (card.count == 0) "Empty" else String.format(Locale.ENGLISH, "%,d", card.count),
+                if (card.count == 0) androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.folders_empty) else String.format(Locale.ENGLISH, "%,d", card.count),
                 style = CountStyle, maxLines = 1, modifier = Modifier.testTag(folderCountTag(card.path)),
             )
             card.subtitle?.let { Text(it, style = CountStyle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -253,7 +255,12 @@ private fun NewFolderTile(onClick: () -> Unit) {
         ) {
             Icon(GalleryIcons.Plus, contentDescription = null, tint = GalleryColors.Accent, modifier = Modifier.size(28.dp))
         }
-        Text("New folder", style = NameStyle.copy(color = GalleryColors.Accent), maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+        Text(
+            androidx.compose.ui.res.stringResource(dev.kanorin.gallery.R.string.folders_new),
+            style = NameStyle.copy(color = GalleryColors.Accent),
+            maxLines = 1,
+            modifier = Modifier.padding(top = 6.dp),
+        )
         Text(" ", style = CountStyle, maxLines = 1)
     }
 }

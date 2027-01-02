@@ -2,6 +2,25 @@
 <resources>
     <string name="app_name">المعرض</string>
 
+    <!-- Common -->
+    <string name="action_back">رجوع</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_more">المزيد</string>
+    <string name="action_more_options">خيارات إضافية</string>
+    <string name="action_select_all">تحديد الكل</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_favourite">المفضلة</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_info">التفاصيل</string>
+    <string name="action_open_with">فتح باستخدام</string>
+    <string name="action_copy_to_folder">نسخ إلى مجلد</string>
+    <string name="action_move_to_folder">نقل إلى مجلد</string>
+    <string name="action_clear">مسح</string>
+    <string name="selected_count">تم تحديد %1$s</string>
+    <string name="item_singular">عنصر</string>
+    <string name="item_plural">عناصر</string>
+
     <!-- Search pill -->
     <string name="search_photos">ابحث في الصور</string>
     <string name="search_folders">ابحث في المجلدات</string>
@@ -17,26 +36,112 @@
     <string name="menu_sort_by">ترتيب حسب</string>
     <string name="menu_show">عرض</string>
     <string name="menu_group_by">تجميع حسب</string>
-    <string name="menu_view">نمط العرض</string>
-    <string name="menu_columns">الأعمدة</string>
-    <string name="menu_style_classic">كلاسيكي</string>
-    <string name="menu_style_rounded">دائري</string>
-    <string name="menu_style_airy">مريح</string>
+    <string name="menu_recycle_bin">سلة المحذوفات</string>
+    <string name="menu_hidden_folders">المجلدات المخفية</string>
+    <string name="menu_settings">الإعدادات</string>
 
+    <!-- Sort fields & orders -->
+    <string name="sort_date_taken">تاريخ الالتقاط</string>
+    <string name="sort_date_modified">تاريخ التعديل</string>
+    <string name="sort_name">الاسم</string>
+    <string name="sort_size">الحجم</string>
+    <string name="sort_duration">المدة</string>
+    <string name="sort_newest_first">الأحدث أولاً ↓</string>
+    <string name="sort_oldest_first">الأقدم أولاً ↑</string>
+    <string name="sort_z_to_a">ي إلى أ ↑</string>
+    <string name="sort_a_to_z">أ إلى ي ↓</string>
+    <string name="sort_largest_first">الأكبر أولاً ↓</string>
+    <string name="sort_smallest_first">الأصغر أولاً ↑</string>
+    <string name="sort_longest_first">الأطول أولاً ↓</string>
+    <string name="sort_shortest_first">الأقصر أولاً ↑</string>
+
+    <!-- Group by -->
     <string name="group_day">يوم</string>
     <string name="group_month">شهر</string>
     <string name="group_year">سنة</string>
     <string name="group_none">بدون</string>
 
+    <!-- Filter chips -->
     <string name="chip_photos">الصور</string>
     <string name="chip_videos">الفيديو</string>
     <string name="chip_gifs">GIF</string>
     <string name="chip_screenshots">لقطات الشاشة</string>
     <string name="chip_favourites">المفضلة</string>
 
-    <string name="menu_recycle_bin">سلة المحذوفات</string>
-    <string name="menu_hidden_folders">المجلدات المخفية</string>
-    <string name="menu_settings">الإعدادات</string>
-    <string name="item_singular">عنصر</string>
-    <string name="item_plural">عناصر</string>
+    <!-- Folders -->
+    <string name="folders_pinned">مثبتة</string>
+    <string name="folders_all_count">كل المجلدات · %1$d</string>
+    <string name="folders_empty">فارغ</string>
+    <string name="folders_new">مجلد جديد</string>
+    <string name="folder_pin">تثبيت</string>
+    <string name="folder_unpin">إلغاء التثبيت</string>
+    <string name="folder_hide">إخفاء</string>
+    <string name="folder_unhide">إظهار</string>
+    <string name="folder_rename">إعادة تسمية</string>
+    <string name="hidden_folders_title">المجلدات المخفية</string>
+    <string name="hidden_folders_empty">لا توجد مجلدات مخفية</string>
+
+    <!-- Recycle bin -->
+    <string name="bin_title">سلة المحذوفات</string>
+    <string name="bin_empty">سلة المحذوفات فارغة</string>
+    <string name="bin_empty_action">إفراغ السلة</string>
+    <string name="bin_empty_confirm">هل تريد إفراغ سلة المحذوفات؟</string>
+    <string name="bin_delete_forever">حذف نهائي</string>
+    <string name="bin_restore">استعادة</string>
+
+    <!-- Viewer & transitions -->
+    <string name="viewer_missing">الملف غير موجود</string>
+    <string name="viewer_play">تشغيل</string>
+    <string name="viewer_transition">تأثير الانتقال</string>
+    <string name="transition_slide">انزلاق</string>
+    <string name="transition_fade">تلاشي</string>
+    <string name="transition_depth">عمق</string>
+    <string name="transition_cube">مكعب 3D</string>
+    <string name="transition_parallax">بارالاكس</string>
+    <string name="transition_stack">بطاقات</string>
+    <string name="transition_slide_desc">انزلاق أفقي ناعم بين الصور</string>
+    <string name="transition_fade_desc">تلاشي لطيف مع تكبير خفيف</string>
+    <string name="transition_depth_desc">تتراجع الصورة السابقة مع دخول التالية بانسيابية</string>
+    <string name="transition_cube_desc">دوران ثلاثي الأبعاد كالمكعب</string>
+    <string name="transition_parallax_desc">تأثير عمق وحركة سينمائية</string>
+    <string name="transition_stack_desc">تأثير تقليب بطاقات متراكمة</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_desc">تُطبَّق فوراً على التطبيق بالكامل</string>
+    <string name="lang_system">تلقائي (النظام)</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">English</string>
+    <string name="settings_display">العرض والانتقالات</string>
+    <string name="settings_viewer_transition">انتقال الصور عند السحب</string>
+    <string name="settings_video">الفيديو</string>
+    <string name="settings_skip_double_tap">القفز عند النقر المزدوج</string>
+    <string name="settings_hold_speed">سرعة الضغط المطوّل</string>
+    <string name="settings_seconds">%1$d ث</string>
+    <string name="settings_delete">الحذف</string>
+    <string name="settings_delete_asks">السؤال في كل مرة عند الحذف</string>
+    <string name="settings_delete_always_bin">النقل دائماً إلى سلة المحذوفات</string>
+    <string name="settings_delete_always_perm">الحذف النهائي دائماً</string>
+    <string name="settings_grid">الشبكة</string>
+    <string name="settings_default_grid_size">حجم الشبكة الافتراضي</string>
+    <string name="settings_default_grid_desc">المجلدات التي لها حجم محفوظ تحتفظ به.</string>
+    <string name="settings_grid_all">كل الصور</string>
+    <string name="settings_grid_folders">المجلدات</string>
+    <string name="settings_grid_inside">داخل المجلد</string>
+    <string name="settings_folders">المجلدات</string>
+    <string name="settings_show_hidden">إظهار المجلدات المخفية</string>
+    <string name="settings_permissions">الأذونات</string>
+
+    <!-- Permissions -->
+    <string name="perm_all_files_prompt">يحتاج المعرض إلى إذن الوصول لكل الملفات لعرض جميع الصور والفيديوهات على هاتفك.</string>
+    <string name="perm_all_files_button">السماح بالوصول لكل الملفات</string>
+    <string name="perm_manage_media_prompt">اسمح بإدارة الوسائط حتى لا يُطلب منك التأكيد عند الحذف أو النقل في كل مرة.</string>
+    <string name="perm_manage_media_button">السماح بإدارة الوسائط</string>
+    <string name="perm_not_now">ليس الآن</string>
+    <string name="perm_open_settings">فتح الإعدادات</string>
+    <string name="perm_all_files_status">الوصول لكل الملفات: %1$s</string>
+    <string name="perm_manage_media_status">إدارة الوسائط: %1$s</string>
+    <string name="perm_allowed">مسموح</string>
+    <string name="perm_not_allowed">غير مسموح</string>
 </resources>
